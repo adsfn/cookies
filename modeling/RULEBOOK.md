@@ -1,0 +1,17 @@
+# Design & BPY Generation Rulebook
+
+## Brown Butter Banana Bread
+
+Build a whole, hand-scooped cookie for the second slot in Crumb & Co. Use the first screenshot for its outline and the fourth for scale. Use the second for the low shoulder and raised centre. The third, fifth and sixth show how chocolate, salt and moist crumb meet. Keep the cookie intact, with the interior visible only through fissures.
+
+## Shape and material
+
+- Start at about 85 mm across and 18 mm high. These dimensions are estimates from the hand-held views. Use an uneven perimeter, a flat baked base and several narrow chamfers leading to a caramelised rim.
+- Construct the crown from irregular raised plates. Branch the seams, varying their depth and width. Use flat triangles and angled transitions throughout. Recalculate outward normals and add weighted normals for crisp faces. Avoid smooth primitives, subdivision and NURBS.
+- Aim for photographic realism at the size of the recipe page. Layer toasted ridges, moist recesses, small pores and granular almond crumb at different scales. Keep the centre golden and the edges amber.
+- Embed 7–11 visible chocolate pieces at varied depths. Mix softened tips, broken chunks and glossy pools. Let the surrounding dough cover parts of their edges. Scatter small translucent salt crystals unevenly.
+- Use dielectric Principled materials with distinct roughness, procedural variation and micro-bump. Keep dough comparatively matte, chocolate glossy and salt bright. Use a neutral three-point Cycles rig with warm highlights.
+
+## Delivery and review
+
+Keep dimensions, seed and resolution together in a repeatable Blender Python script. Separate dough, chocolate, salt and studio in named collections. Save a detailed editable master and derive a lighter web mesh with baked surface detail. Preserve the other five models, carousel, hover, recipe rotation, thumbnails and ingredient pins. Check the whole silhouette and close-up in Cycles and the browser, including phone scale. Prefer a smaller download where additional faces are invisible.
