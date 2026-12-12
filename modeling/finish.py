@@ -14,7 +14,7 @@ import banana as studio
 
 # Millimetres of perimeter variation, crust relief, pore strength, preview lens.
 RECIPES = {
-    'chocolate-chip-cookies': (.38, .29, .86, 74),
+    'chocolate-chip-cookies': (.28, .11, .73, 74),
     'cookie': (.52, .37, .91, 64),
     'banana-bread': (.48, .44, .88, 61),
     'sweet-potato-brownies': (.26, .24, .67, 73),
@@ -167,7 +167,7 @@ def finish(mat,stem,index):
         return
     strength = RECIPES[stem][2]
     if 'Chocolate' in mat.name or 'chocolate' in mat.name:
-        strength = .16
+        strength = .055 if stem == 'chocolate-chip-cookies' else .16
     normal,rough = field(image,strength)
     rough *= np.clip(inputs['Roughness'].default_value*1.16,.45,1)
     name = f'{stem}-{index}'

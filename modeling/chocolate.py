@@ -1,7 +1,9 @@
-"""Blender background arguments after -- are the supplied MOV and output folder."""
+"""Run in Blender background mode with the supplied photo folder and a build directory."""
 from pathlib import Path
-import bpy, sys
+import sys
+import bpy
 import numpy as np
+
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import banana as model
@@ -9,31 +11,27 @@ from peanut import reference, sample, texture
 
 if not bpy.app.background:
     raise RuntimeError('Run in background mode')
-out = Path(sys.argv[-1])
-out.mkdir(parents=True,exist_ok=True)
+source, out = map(Path, sys.argv[-2:])
+out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-editor = scene.sequence_editor_create()
-movie = editor.strips.new_movie('Chocolate chip',sys.argv[-2],1,1)
-scene.render.resolution_x,scene.render.resolution_y = 360,640
-scene.render.resolution_percentage = 100
-scene.render.filepath = str(out/'frame.png')
-scene.view_settings.view_transform='Standard'
-scene.frame_set(107)
-bpy.ops.render.render(write_still=True)
-scene.sequence_editor_clear()
-# Whole foreground cookie on the board at 3.53 s. Stay inside the rim.
-outline = [(73,482),(76,457),(86,438),(108,421),(128,414),(148,414),
-           (172,424),(192,439),(203,456),(207,476),(201,500),(191,519),
-           (171,538),(150,547),(131,547),(108,540),(89,527),(78,507)]
-chunks = [[(109,476),(114,459),(128,449),(141,450),(144,486),(117,483)],
-          [(162,450),(175,451),(196,463),(196,480),(169,489),(162,487)],
-          [(128,526),(155,518),(149,534),(132,544)]]
-centre = np.array([139,481])
-mm = .51
-rings = 63
-frame = reference(out/'frame.png',(360,640))
-angles = np.array(outline)-centre
+frame = reference(source/'5-Photo-5.jpg', (981,1280))
+detail = reference(source/'2-Photo-2.jpg', (988,1280))
+
+# Track the intact foreground cookie in photo 5. The other cookies touch its back edge.
+cx, cy = 393, 1021
+outline = [(226,1020),(231,985),(244,948),(262,920),(287,899),(311,883),
+           (344,868),(371,859),(402,856),(435,862),(471,874),(498,896),
+           (518,916),(536,944),(551,976),(557,1008),(555,1043),(547,1073),
+           (533,1105),(514,1131),(485,1156),(456,1171),(427,1183),
+           (393,1188),(360,1185),(327,1177),(294,1160),(269,1138),
+           (250,1110),(235,1078),(228,1048)]
+chunks = [[(315,1018),(322,980),(338,959),(380,936),(390,946),(402,1037),(333,1031)],
+          [(444,953),(452,943),(473,949),(523,972),(534,985),(532,1017),
+           (509,1036),(470,1047),(446,1044)],
+          [(357,1147),(365,1129),(397,1119),(454,1096),(434,1136),(376,1181),(366,1177)]]
+mm, rings, span = .208, 83, 410
+angles = np.array(outline)-[cx,cy]
 theta = np.arctan2(-angles[:,1],angles[:,0])
 radius = np.linalg.norm(angles,axis=1)
 
@@ -43,60 +41,86 @@ def border(a):
 
 
 def chunk_distance(u,v,poly):
-    # Signed distances keep the uneven corners of the chopped pieces.
     sides = []
     for (x,y),(xx,yy) in zip(poly,poly[1:]+poly[:1]):
         sides.append(((xx-x)*(v-y)-(yy-y)*(u-x))/np.hypot(xx-x,yy-y))
     return np.minimum.reduce(sides)
 
 
-def crust():
-    # Extend only crust pixels into the UV margin, excluding the board and hands.
-    y,x = np.mgrid[-74:74:448j,-74:74:448j]
-    scale = np.minimum(1,border(np.arctan2(y,x))/np.maximum(.01,np.hypot(x,y)))
-    rgb = sample(frame,139+x*scale,481-y*scale)
-    light = np.clip(1.12-.18*x/74+.06*y/74,.94,1.36)
-    rgb *= light[...,None]
-    rgb += np.random.default_rng(16).normal(0,.026,x.shape)[...,None]
-    return texture('Golden crumb',rgb)
+def bake():
+    # Photo 2 resolves the lower fissures. Register by the ends of the chunks
+    # and the baked rim, fading before the shadow from the cookie stacked on top.
+    y,x = np.mgrid[-span/2:span/2:768j,-span/2:span/2:768j]
+    a = np.arctan2(y,x)
+    radius = np.hypot(x,y)
+    rim = border(a)
+    scale = np.minimum(1,rim/np.maximum(.01,radius))
+    u,v = cx+x*scale,cy-y*scale
+    rgb = sample(frame,u,v)
+    px = np.interp(u,[226,278,315,357,402,444,509,557],[221,285,332,382,438,484,560,606])
+    py = np.interp(v,[1035,1096,1129,1188],[946,1009,1041,1155])-.055*(u-393)
+    fine = sample(detail,px,py)
+    weight = np.clip((v-1056)/49,0,1)*np.clip((rim-radius)/20,0,1)
+    weight *= np.clip((chunk_distance(u,v,chunks[2])*-1-2)/18,0,1)
+    rgb += weight[...,None]*(fine-rgb)*.68
+    # Counter the directional sunlight in the board view and enhance
+    # small crumb shadows without lifting the dark chocolate.
+    rgb *= np.clip(1.13-.19*x/165+.045*y/165,.92,1.32)[...,None]
+    blur = sum(np.roll(rgb,(i,j),(0,1)) for i in (-4,0,4) for j in (-4,0,4))/9
+    rgb += np.clip((rgb-blur)*.76,-.075,.065)
+    # Stretch the outside UV band away from the crown. The side only samples
+    # the toasted perimeter, so the bottom chocolate piece never repeats.
+    side = sample(frame,cx+(rim-6)*np.cos(a),cy-(rim-6)*np.sin(a))
+    fade = np.clip((radius-rim-1)/6,0,1)[...,None]
+    rgb += fade*(side*.94-rgb)
+    return np.clip(rgb,0,1)
 
 
+rgb = bake()
+image = texture('Golden crumb',rgb)
+tone = rgb[:,:,1]
+blur = sum(np.roll(tone,(i,j),(0,1)) for i in (-6,0,6) for j in (-6,0,6))/9
+height = np.clip((tone-blur)*3.5,-1.35,.82)+1.65*(blur-.44)
 shell = model.Shell()
 uv = []
 for j in range(rings+1):
     r = j/rings
     a = (np.arange(max(1,5*j))+.32*np.sin(j*2.2))*2*np.pi/max(1,5*j)
     x,y = border(a)*r*np.array([np.cos(a),np.sin(a)])
-    u,v = 139+x,481-y
-    light = sample(frame,u,v)[:,1]
-    local = sum(sample(frame,u+i,v+k)[:,1] for i in (-3,0,3) for k in (-3,0,3))/9
-    z = 13.3-2.1*r*r-5.8*r**9+1.12*np.exp(-((r-.77)/.115)**2)
-    z += 4*(light-local)+1.8*(local-.4)+.36*model.noise(x,y,6,9)
-    for poly in chunks:
+    u,v = cx+x,cy-y
+    z = 12.7-1.4*r*r-5.9*r**10+1.35*np.exp(-((r-.79)/.106)**2)
+    z += sample(height[:,:,None],(.5+x/span)*767,(.5+y/span)*767)[:,0]
+    z += .2*model.noise(x,y,13,9)
+    for k,poly in enumerate(chunks):
         d = chunk_distance(u,v,poly)
-        z += 2.15*np.clip((d+2)/5,0,1)-.53*np.exp(-((d+2)/2)**2)
+        # A raised, slightly tilted top plane with softened corners and
+        # a recessed perimeter where the melted chocolate meets the dough.
+        centre = np.mean(poly,axis=0)
+        cap = [14.2,13.9,11.6][k]+[.013,-.009,.006][k]*(u-centre[0])-.009*(v-centre[1])
+        cap += .25*np.tanh(d/8)+.06*model.noise(x,y,12,1)
+        t = np.clip((d+3)/10,0,1)
+        z += (cap-z)*t*t*(3-2*t)-.56*np.exp(-((d+2)/3)**2)
     shell.ring(list(zip(mm*x,mm*y,z)))
-    uv.extend(zip(.5+x/148,.5+y/148))
-for width,height,fold in [(1.014,.78,.98),(1.02,.5,.96),(1,.25,.94),(.96,0,.92)]:
-    shell.ring(list(zip(mm*x*width,mm*y*width,z*height)))
-    uv.extend(zip(.5+fold*x/148,.5+fold*y/148))
+    uv.extend(zip(.5+x/span,.5+y/span))
+for width,level,offset in [(1.012,.78,5),(1.016,.52,11),(1,.26,17),(.965,.07,21),(.93,0,23)]:
+    shell.ring(list(zip(mm*x*width,mm*y*width,z*level)))
+    uv.extend(zip(.5+(x+offset*np.cos(a))/span,.5+(y+offset*np.sin(a))/span))
 shell.ring([(0,0,0)])
 uv.append((.5,.5))
-image = crust()
 group = bpy.data.collections.new('Chocolate chip cookies')
 scene.collection.children.link(group)
-obj = shell.object('Cracked crown',group,model.material('Golden crumb',(1,1,1),.71,[image]))
+obj = shell.object('Cracked crown',group,model.material('Golden crumb',(1,1,1),.73,[image]))
 mesh = obj.data
-mesh.materials.append(model.material('Dark chocolate',(1,1,1),.32,[image]))
+mesh.materials.append(model.material('Dark chocolate',(1,1,1),.46,[image]))
 mesh.materials.append(model.material('Toasted foot',(.23,.092,.027),.73))
 ids = np.empty(len(mesh.loops),'i')
 mesh.loops.foreach_get('vertex_index',ids)
 coords = np.array(uv,'f')[ids]
 mesh.uv_layers.new(name='Board projection').data.foreach_set('uv',coords.ravel())
-x,y = (coords.reshape(-1,3,2).mean(axis=1).T-.5)*148
+x,y = (coords.reshape(-1,3,2).mean(axis=1).T-.5)*span
 slots = np.zeros(len(x),'i')
 for poly in chunks:
-    slots[chunk_distance(139+x,481-y,poly)>0]=1
+    slots[chunk_distance(cx+x,cy-y,poly)>0]=1
 slots[5*rings*rings:]=0
 slots[-5*rings:]=2
 mesh.polygons.foreach_set('material_index',slots)
@@ -110,7 +134,7 @@ def pin(x,y):
 
 
 obj['centre'] = pin(0,0)
-obj['edge'] = [v for a in np.arange(24)*np.pi/12 for v in pin(59*np.cos(a),59*np.sin(a))]
-obj['chip'] = [v for poly in chunks for x,y in [np.mean(poly,axis=0)] for v in pin(x-139,481-y)]
+obj['edge'] = [v for a in np.arange(24)*np.pi/12 for v in pin(149*np.cos(a),149*np.sin(a))]
+obj['chip'] = [v for poly in chunks for x,y in [np.mean(poly,axis=0)] for v in pin(x-cx,cy-y)]
 bpy.ops.export_scene.gltf(filepath=str(out/'chocolate-chip-cookies.glb'),export_format='GLB',
                           export_normals=False,export_extras=True,export_yup=True)

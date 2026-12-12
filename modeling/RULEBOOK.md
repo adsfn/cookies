@@ -14,7 +14,7 @@ Copy the reviewed GLBs into assets. Oat & Date uses its separate JPEG and adds t
 
 ## Chocolate Chip Cookies
 
-Run `modeling/chocolate.py` with the uploaded 360 × 640 MOV and a clean output folder. Use frame 107 at 30 fps for the cookie at the bottom of the board. Trace its irregular edges, raise the three pieces of chopped chocolate and preserve the cracked ring around the centre. Estimate a 70 mm diameter. Extend only the rim pixels to the texture boundary to exclude hands, captions and other cookies. Run `finish.py` with that folder as its source and a new destination. The first slot now loads this GLB with the same viewer as the other five.
+Run `modeling/chocolate.py` with the folder containing `5-Photo-5.jpg` and `2-Photo-2.jpg` and a clean output folder. The foreground cookie in photo 5 supplies the outline and three chocolate chunks. Photo 2 adds detail to the front crust. Both views feed a 768 × 768 projection. The model assumes a 70 mm diameter and extends the toasted rim onto the sides. Run `finish.py` with the output folder as its source and a new destination. The first slot loads the finished GLB.
 
 ## High Protein Cinnamon Bites
 
