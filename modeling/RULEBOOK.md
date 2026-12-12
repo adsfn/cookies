@@ -1,5 +1,11 @@
 # Design & BPY Generation Rulebook
 
+## Peanut Butter Sandwiches
+
+Project the intact upper sandwich from screenshot 5 onto the crown. Wrap the lower biscuit from screenshot 3 around the rim. Match the crosshatch relief to the photographed highlights and recesses. Keep the plate, fingers and lettering outside the texture.
+
+Follow Sydney Sollman’s reel for the twin lobes, deep fork impressions and golden almond crumb. Estimate a 70 × 40 mm footprint, two 9 mm biscuits and a 3 mm peanut butter seam. Model the filling as a separate faceted layer. Offset the paired biscuits slightly, break up the rims with fine crumbs and cut two sets of crossing grooves into each outer face. Keep the ridges pale, the valleys toasted and the peanut butter a little glossier.
+
 ## Sweet Potato Brownies
 
 Use the centre of the tray in photo 4 for the top and the cut piece in photo 3 for crumb colour. Follow the six photographed chips with shallow raised faces and individual gloss. Reconstruct the four sides from the exposed crumb.

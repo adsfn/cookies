@@ -92,10 +92,10 @@ def surface(x, y):
     return height, micro, np.clip(gold*light[...,None], 12, 250)
 
 
-def bake_maps():
+def bake_maps(profile=surface):
     axis = np.linspace(-56,56,MAP_SIZE,dtype=np.float32)
     x, y = np.meshgrid(axis,axis)
-    height, micro, colour = surface(x,y)
+    height, micro, colour = profile(x,y)
     # Approximate the skylight occluded by nearby ridges at two scales.
     occlusion = np.zeros_like(height)
     for step in (7, 24):

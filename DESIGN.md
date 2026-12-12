@@ -16,7 +16,7 @@ colors:
   accent-brown-butter-banana-bread: "#f0c98a"
   accent-sweet-potato-brownies: "#b9825c"
   accent-glazed-apple-fritters: "#f2a65a"
-  accent-coconut-lime: "#b8d98a"
+  accent-peanut-butter-sandwiches: "#efb572"
   accent-blueberry-walnut: "#a9b4e6"
 typography:
   hero:
@@ -184,7 +184,7 @@ Each recipe defines an accent (`a` in the recipe data). It drives `--acc` on the
 - **Brown Butter** (accent-brown-butter-banana-bread): Brown Butter Banana Bread.
 - **Cacao Clay** (accent-sweet-potato-brownies): Sweet Potato Brownies.
 - **Apple Amber** (accent-glazed-apple-fritters): Glazed Apple Fritters.
-- **Lime Leaf** (accent-coconut-lime): Coconut Lime.
+- **Maple Gold** (accent-peanut-butter-sandwiches): Peanut Butter Sandwiches.
 - **Blueberry Haze** (accent-blueberry-walnut): Blueberry Walnut.
 
 Text on any accent fill is always Chocolate Ink (#3b2418), in both themes.
