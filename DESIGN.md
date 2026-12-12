@@ -14,7 +14,7 @@ colors:
   curtain-caramel: "#d9a566"
   accent-oat-date: "#e8b36a"
   accent-brown-butter-banana-bread: "#f0c98a"
-  accent-dark-cacao: "#b9825c"
+  accent-sweet-potato-brownies: "#b9825c"
   accent-glazed-apple-fritters: "#f2a65a"
   accent-coconut-lime: "#b8d98a"
   accent-blueberry-walnut: "#a9b4e6"
@@ -182,7 +182,7 @@ A warm, low-saturation bakery base with six fruit- and spice-derived accents, on
 Each recipe defines an accent (`a` in the recipe data). It drives `--acc` on the landing glow and `--dacc` on the recipe page, and it fills that cookie's card under "More cookies".
 - **Oat Gold** (accent-oat-date): Oat & Date. It is also the default `--acc` before any cookie is chosen, so it shows on About and in link underlines.
 - **Brown Butter** (accent-brown-butter-banana-bread): Brown Butter Banana Bread.
-- **Cacao Clay** (accent-dark-cacao): Dark Cacao.
+- **Cacao Clay** (accent-sweet-potato-brownies): Sweet Potato Brownies.
 - **Apple Amber** (accent-glazed-apple-fritters): Glazed Apple Fritters.
 - **Lime Leaf** (accent-coconut-lime): Coconut Lime.
 - **Blueberry Haze** (accent-blueberry-walnut): Blueberry Walnut.

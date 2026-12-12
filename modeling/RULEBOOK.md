@@ -1,5 +1,11 @@
 # Design & BPY Generation Rulebook
 
+## Sweet Potato Brownies
+
+Use the centre of the tray in photo 4 for the top and the cut piece in photo 3 for crumb colour. Follow the six photographed chips with shallow raised faces and individual gloss. Reconstruct the four sides from the exposed crumb.
+
+Use the lifted piece in Christina Frangipane’s June 24 reel for the square cut, height and chocolate distribution. Estimate a 60 mm square with a 23 mm crumb. Break the cut edges into small facets, retain a thin top crust and recess the chocolate into the surface. Scatter flakes of salt sparingly. Use rough cocoa crumb and tighter chocolate reflections.
+
 ## Glazed Apple Fritters
 
 Trace the right-hand fritter in the middle row of photo 5. Use photos 1–4 for the folded sides and estimate a 90 mm width and 35 mm crown. Keep the exposed apple pockets, uneven lobes and pale glaze bead. Project only the pastry onto the facets. Give the glaze a tighter reflection than the base. Reconstruct the hidden underside with an inset, toasted foot. Keep the web guide points on the edge, centre and apple pieces.
