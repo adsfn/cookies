@@ -12,6 +12,10 @@ blender --background --factory-startup --python-exit-code 1 --python modeling/fi
 
 Copy the reviewed GLBs into assets. Oat & Date uses its separate JPEG and adds the oats and dates at runtime. Cycles uses subsurface scattering and crystal transmission. The browser uses baked recess shading, normal and roughness maps and a shared lighting setup. Add new recipes to RECIPES in finish.py with their own parameters and keep the unprocessed exports for future edits.
 
+## Chocolate Chip Cookies
+
+Run `modeling/chocolate.py` with the uploaded 360 × 640 MOV and a clean output folder. Use frame 107 at 30 fps for the cookie at the bottom of the board. Trace its irregular edges, raise the three pieces of chopped chocolate and preserve the cracked ring around the centre. Estimate a 70 mm diameter. Extend only the rim pixels to the texture boundary to exclude hands, captions and other cookies. Run `finish.py` with that folder as its source and a new destination. The first slot now loads this GLB with the same viewer as the other five.
+
 ## High Protein Cinnamon Bites
 
 Use the plate views to estimate a 48 mm wide bite with a 31 mm crown, tapered shoulder and flat base. Run `modeling/cinnamon.py` with frames 1, 4, 5 and 6 in that order followed by the output folder. Sample the toasted base from the right-hand bite in the bowl, blend the plate and hand views around the sides and project the face from frame 6 onto the crown. Keep fingers, plate and captions outside the texture. Anchor separate sugar facets to the crust.

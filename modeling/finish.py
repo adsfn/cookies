@@ -14,6 +14,7 @@ import banana as studio
 
 # Millimetres of perimeter variation, crust relief, pore strength, preview lens.
 RECIPES = {
+    'chocolate-chip-cookies': (.38, .29, .86, 74),
     'cookie': (.52, .37, .91, 64),
     'banana-bread': (.48, .44, .88, 61),
     'sweet-potato-brownies': (.26, .24, .67, 73),
@@ -243,5 +244,8 @@ if __name__=='__main__':
     if not bpy.app.background or SOURCE.resolve()==OUT.resolve():
         raise RuntimeError('Use background mode and a separate destination')
     OUT.mkdir(parents=True,exist_ok=True)
-    for recipe in RECIPES:
+    selected = [key for key in RECIPES if (SOURCE/(key+'.glb')).is_file()]
+    if not selected:
+        raise ValueError('No matching unfinished pastry exports')
+    for recipe in selected:
         run(recipe)
