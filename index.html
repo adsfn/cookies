@@ -51,7 +51,10 @@ main{display:contents}
 .item{position:absolute;left:50%;top:50%;width:var(--w,240px);aspect-ratio:1;cursor:pointer}
 .item svg{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(59,36,24,.25))}
 .info{padding:8px clamp(20px,4vw,48px) 28px;text-align:center;max-width:620px;margin:0 auto;width:100%}
-.info-body{transition:opacity .18s ease,transform .18s ease}
+/* Share one grid cell so wrapped recipe names never resize the carousel. */
+.info-body{display:grid;transition:opacity .18s ease,transform .18s ease}
+.info-body>div{grid-area:1/1;min-width:0;align-self:center}
+.info-body>[aria-hidden="true"]{visibility:hidden}
 .info-body.out{opacity:0;transform:translateY(8px)}
 h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:0 0 6px}
 .tag{margin:0 0 10px;color:var(--muted);font-size:1.05rem}
@@ -630,9 +633,7 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
 </div>
 <section class="info rv" style="--d:1.2s" aria-live="polite">
   <p class="hint">Drag or scroll · click to open</p>
-  <div class="info-body" id="info">
-    <h1 id="name"></h1><p class="tag" id="tag"></p><div class="pills" id="pills"></div>
-  </div>
+  <div class="info-body" id="info"></div>
   <div class="nav"><button id="prev" aria-label="Previous recipe"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" class="seer" id="seer">See the recipe</button><button id="next" aria-label="Next recipe"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
 </section>
 </main>
@@ -760,9 +761,15 @@ function render(){
     e.style.zIndex=100-Math.round(ad*10)}const sel=ad<.5;if(e._s!==sel){e._s=sel;e.setAttribute("aria-selected",sel)}
     if(R){const q=M[i],w=Math.max(0,1-ad*2)*IA,bob=Math.sin(TT*1.3+i)*6*w;q.o.position.set(x+PX*sc*8,-(y+PY*sc*5+bob),0);q.o.rotation.z=-rot*Math.PI/180+Math.sin(TT*.9+i)*.035*w;q.o.rotation.y=-d*.4+PX*.12;q.o.rotation.x=-PY*.07;q.o.scale.setScalar(IW/2*sc);const hv=!drag&&i===HOV;if(hv){q.s+=.003*DT;hov=i}else if(!drag&&w>0)q.s+=(CO?.003:.0012)*DT*w;q.cx=x+PX*sc*8;q.cy=y+PY*sc*5;q.r=IW/2*sc;q.h+=((hv?1:0)-q.h)*ease(.12,DT);q.o.scale.setScalar(IW/2*sc*(1+.05*q.h));q.m.rotation.y=q.s;{const f=1-Math.min(ad,2.5)*.14;(q.mats||[q.mat]).forEach(m=>m.color.setHex(m.userData.b??0xffffff).multiplyScalar(f))}}});
   if(R&&dOpen<0){R.render(SC,CAM);if(BX){BX.clearRect(0,0,BL.width,BL.height);if(R.domElement.width&&R.domElement.height)BX.drawImage(R.domElement,0,0,BL.width,BL.height)}}const a=((Math.round(target??pos)%n)+n)%n;if(a!==active){active=a;show(a)}}
-function show(a){const k=C[a],b=$("info");$("stage").setAttribute("aria-activedescendant","opt"+a);b.classList.add("out");
-  setTimeout(()=>{$("name").textContent=k.n;$("tag").textContent=k.t;
-    $("pills").innerHTML=k.p.map(t=>`<span>${t}</span>`).join("");b.classList.remove("out")},active<0?0:120);
+const captions=$("info");
+captions.innerHTML=C.map(k=>`<div aria-hidden="true"><h1>${k.n}</h1><p class="tag">${k.t}</p><div class="pills">${k.p.map(t=>`<span>${t}</span>`).join("")}</div></div>`).join("");
+let captionTimer;
+function show(a){const k=C[a];$("stage").setAttribute("aria-activedescendant","opt"+a);captions.classList.add("out");
+  clearTimeout(captionTimer);
+  captionTimer=setTimeout(()=>{
+    Array.from(captions.children).forEach((el,i)=>el.setAttribute("aria-hidden",i!==a));
+    captions.classList.remove("out")
+  },120);
   GLW.style.background=k.a;$("count").textContent=String(a+1).padStart(2,"0")+" / "+String(n).padStart(2,"0")}
 function go(i){vel=0;target=pos+wrap(i-pos)}
 function step(s){go(Math.round(target??pos)+s)}
