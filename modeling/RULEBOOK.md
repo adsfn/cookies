@@ -1,5 +1,17 @@
 # Design & BPY Generation Rulebook
 
+## Standard finish for all recipes
+
+Retain the supplied photographs as the colour source. Trace the baked outline and distinct features before adding small folds, uneven browning, cavities and fine pores. Keep toppings attached as the surface moves. Use separate roughness for glaze, chocolate and crumb, with irregular facets for salt and sugar. Use weighted normals across neighbouring triangles and preserve sharp cut edges. Compare the Cycles render with the reference, then inspect the actual browser lighting on the carousel, recipe and mobile views.
+
+Run the finishing pass once on clean exports. For the original six, the source assets are in commit `705f94a`. Extract them to a separate folder with `git archive -o source.zip 705f94a assets` and unpack the zip. Supply the extracted assets directory and a different output directory to Blender.
+
+```
+blender --background --factory-startup --python-exit-code 1 --python modeling/finish.py -- --render source/assets finished
+```
+
+Copy the reviewed GLBs into assets. Oat & Date uses its separate JPEG and adds the oats and dates at runtime. Cycles uses subsurface scattering and crystal transmission. The browser uses baked recess shading, normal and roughness maps and a shared lighting setup. Add new recipes to RECIPES in finish.py with their own parameters and keep the unprocessed exports for future edits.
+
 ## High Protein Cinnamon Bites
 
 Use the plate views to estimate a 48 mm wide bite with a 31 mm crown, tapered shoulder and flat base. Run `modeling/cinnamon.py` with frames 1, 4, 5 and 6 in that order followed by the output folder. Sample the toasted base from the right-hand bite in the bowl, blend the plate and hand views around the sides and project the face from frame 6 onto the crown. Keep fingers, plate and captions outside the texture. Anchor separate sugar facets to the crust.

@@ -646,6 +646,15 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
 <script src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'></script>
 <script src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'></script>
 <script>
+// Use the same soft fill, broad key and grazing rim in all three viewers.
+function pastryLights(scene){
+ const fill=new THREE.HemisphereLight(0xfff8ee,0xd6b196,.57);
+ const key=new THREE.DirectionalLight(0xfff6ed,.81);
+ key.position.set(-1.25,1.45,1.1);
+ const rim=new THREE.DirectionalLight(0xfff2db,.47);
+ rim.position.set(1.15,.8,-1.1);
+ scene.add(fill,key,rim);
+}
 const C=[
 {n:"Oat & Date",t:"Chewy and naturally sweet",d:"Rolled oats, Medjool dates and a pinch of cinnamon. Sweetened by fruit alone.",p:["No refined sugar","High fibre"],b:"#d9a566",c:"#8a5a35",a:"#e8b36a"},
 {n:"Brown Butter Banana Bread",t:"Soft banana crumb, melted chocolate",d:"Browned butter gives these banana bread cookies a toasted, nutty edge. A few flakes of sea salt finish each one.",p:["Almond flour","Maple syrup"],b:"#dbab67",c:"#472519",a:"#f0c98a"},
@@ -670,7 +679,7 @@ if(window.THREE){try{
 const T3=THREE;R=new T3.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
 R.domElement.className='gl3d';R.domElement.setAttribute('aria-hidden','true');$('stage').insertBefore(R.domElement,track);$('stage').classList.add('gl');BL=document.createElement('canvas');BL.className='gl3d glb';BL.setAttribute('aria-hidden','true');$('stage').insertBefore(BL,R.domElement);BX=BL.getContext('2d');
 SC=new T3.Scene();CAM=new T3.OrthographicCamera(-1,1,1,-1,-2000,2000);
-SC.add(new T3.AmbientLight(0xffffff,.75));const L=new T3.DirectionalLight(0xffffff,.9);L.position.set(-.6,1,1.4);SC.add(L);
+pastryLights(SC);
 const prof=[[0,.17],[.5,.18],[.8,.16],[.94,.11],[1,.04],[1,-.04],[.93,-.11],[.6,-.14],[0,-.14]].map(p=>new T3.Vector2(p[0],p[1]));
 C.forEach((k,i)=>{
  const r=rnd(i*7+5),g=new T3.LatheGeometry(prof,72),P=g.attributes.position,col=[],bc=new T3.Color(k.b),ph=r()*6,ph2=r()*6;
@@ -723,8 +732,23 @@ function mix(a,b,t){return new THREE.Color().copy(a).lerp(b,Math.max(0,Math.min(
 /* each recipe: size in mm (real ingredient sizes), sink = how far it is pressed into the dough, gap = largest allowed air gap underneath,
    dr = how far a soft piece settles onto the dough's bumps (1 = fully, like an oat flake) */
 const PC={
- oat:r=>{const L=(7+r()*3)*MM,W=(5+r()*2)*MM,T=.5*MM,g=oval(L,W,T,20,.22,r()*6,false,.15);const c1=H('#dcc79c'),c2=H('#b39258');return{g,c:v=>mix(c1,c2,(Math.hypot(v.x/(L/2),v.z/(W/2))-.4)*1.4),sink:T*.3,gap:.4*MM,dr:1}},
- date:r=>{const s=(6+r()*2)*MM,g=lump(1,.2,3.4,r()*6);g.scale(s/2,s*.28,s*.36);const c1=H('#3a170f'),c2=H('#7a3a23');return{g,c:v=>mix(c1,c2,v.y/(s*.5)+.2),gl:1,sink:s*.12,gap:.9*MM}},
+ oat:r=>{
+  const L=(6+r()*3)*MM,W=(3.3+r()*2)*MM,T=.64*MM,ph=r()*6;
+  const crease=(x,z)=>Math.exp(-90*(z+.08*Math.sin(4*x+ph))**2);
+  const g=warp(new THREE.SphereGeometry(1,20,9),v=>{
+   const {x,y,z}=v,a=Math.atan2(z,x),edge=1+.08*Math.sin(5*a+ph)+.055*Math.sin(8*a);
+   v.set(x*L*.5*edge,T*(.5*y+.29*z*z-.28*crease(x,z)+.12*Math.sin(x*5+ph)),z*W*.5*edge*(1-.21*x));
+  });
+  const pale=H('#e2c596'),toast=H('#905329'),shade=.13+.32*r();
+  return {g,c:v=>{const x=2*v.x/L,z=2*v.z/W;return mix(pale,toast,Math.min(1,shade+.28*(x*x+z*z)+.42*crease(x,z)+.07*Math.cos(21*z+ph)))},sink:T*.15,gap:.5*MM,dr:1}
+ },
+ date:r=>{
+  const s=(6+r()*2)*MM,ph=r()*6,g=lump(3,.23,4.4,ph);
+  warp(g,v=>{v.y-=.14*Math.cos(12*v.x+3*v.z+ph);v.z+=.1*Math.sin(v.x*9+ph)});
+  g.scale(s*.58,s*.25,s*.33);
+  const c1=H('#371607'),c2=H('#924523');
+  return {g,c:v=>mix(c1,c2,Math.min(1,.1+v.y/s+.16*Math.cos(22*v.x/s+ph))),gl:1,sink:s*.15,gap:.9*MM}
+ },
  almond:r=>{const L=(17+r()*3)*MM,W=(10+r()*1.5)*MM,T=1.2*MM,g=oval(L,W,T,26,.02,r()*6,false,.4);const c1=H('#f4e7cb'),c2=H('#e3c895'),sk=H('#8e5a30');return{g,c:v=>{const e=Math.hypot(v.x/(L/2),v.z/(W/2)*(1/(1-.4*Math.max(0,v.x/(L/2)))));return e>.9||v.y<T*.85?sk:mix(c1,c2,e*.9)},sink:T*.45,gap:1.3*MM}},
  walnut:r=>{const s=(9+r()*3)*MM,g=lump(2,.26,5.2,r()*6);g.scale(s/2,s*.32,s*.42);const dk=H('#6e4220'),lt=H('#cfa774');return{g,c:v=>{const q=Math.sin(v.x/s*19+v.z/s*7)*Math.sin(v.z/s*17-v.x/s*5)*Math.sin(v.y/s*23+1);return mix(dk,lt,.58+.42*q)},sink:s*.15,gap:1*MM}},
  salt:r=>{const L=(2.5+r()*1.5)*MM,W=(2+r()*1)*MM,g=new THREE.OctahedronGeometry(1,0);g.scale(L/2,.35*MM,W/2);g.rotateY(r()*3);return{g,c:(v,i)=>mix(H('#e4e0d8'),H('#aaa499'),Math.abs(Math.sin(i*7.1))*.7),gl:1,sink:.1*MM,gap:.4*MM}},
@@ -1155,9 +1179,9 @@ function openD(i){
  if(SCLI!==i){SCL=1;SCLI=i}dOpen=i;const k=C[i],x=D[i],de=$('detail'),pad=n=>String(n).padStart(2,'0');de.style.setProperty('--dacc',k.a);
  $('dbody').innerHTML=`<section class='dh'><div class='dst' style='--fs:${(150/k.n.length).toFixed(2)}vw'><span class='dl'>Recipe no. ${pad(i+1)}</span><span class='dr'>Makes ${mk(x,SCL)} ${units(x)}</span><h2 id='dT' tabindex='-1' aria-label='${k.n}' style='--fs:${(150/k.n.length).toFixed(2)}vw'>${ch(k.n)}</h2><div class='dc' id='dc'></div><div class='sp R s2'><p class='dt'>${k.t}</p><p>${k.d}</p><p class='dn'>${k.p.join(' · ')}</p></div><div class='sp R s3'><h3>Look closer</h3><ol>${x.lc.map((a,j)=>`<li><b><i class='lcn' aria-hidden='true'>${j+1}</i>${a[0]}</b> ${a[1]}</li>`).join('')}</ol></div><svg class='lcs' aria-hidden='true'></svg><div class='sp L s4'><h3>What's in it</h3><ul class='ig'>${x.g.replace(/\.$/,'').split(', ').map(g=>'<li>'+g+'</li>').join('')}</ul></div><div class='sp C s5'><p class='dt'>Naturally good.</p></div></div></section><section class='ix'><h3>Ingredients</h3><div class='ic fi' style='${(n=>`--c:${n<=5?n:Math.ceil(n/2)};--c2:${n===4?2:3}`)(x.g.split(', ').length)}'>${x.g.replace(/\.$/,'').split(', ').map((g,j)=>`<div class='it'><span>${pad(j+1)}</span><div><b>${g}</b><p>${ING[g.toLowerCase()]||'Simple, natural and minimally processed.'}</p></div></div>`).join('')}</div></section><section class='ix'><h3>Nutrition · per ${unit(x)}</h3><div class='nu fi'>${[['Energy',NU[i][0]+' kcal'],['Protein',NU[i][1]+' g'],['Fibre',NU[i][2]+' g'],['Sugars',NU[i][3]+' g'],['Fat',NU[i][4]+' g']].map(a=>`<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div><p class='nu-n'>${x.r.unit==='fritter'?'Estimate for one of eight fritters with plain low-fat yogurt and all the glaze. Actual values vary with glaze and sweetener.':x.r.unit==='brownie'?'Estimate per square for a batch of 12 with maple syrup and about 250 g of cooked sweet potato.':x.r.unit==='sandwich'?'Estimate for one of eight sandwiches with one teaspoon of peanut butter filling.':'Approximate values for one cookie, based on the recipe below.'}</p></section><section class='ix' id='diet'><h3>Dietary</h3><p class='dv-c'><b>Contains:</b> ${x.al}${x.mc?`<span class='dv-mc'><b>May contain:</b> ${x.mc}</span>`:''}</p><ul class='dv'>${dvList(x)}</ul><p class='nu-n'>Based on the ingredients as written. If you bake for an allergy, check every label.</p></section><section class='ix' id='recipe'><h3>The recipe</h3><div class='rcp fi'><div class='rt'><b>${x.r.tot}</b><span>Total</span></div><div><b>${x.r.prep}</b><span>Prep</span></div><div><b>${x.r.bake}</b><span>${x.r.unit==='fritter'?'Air-fry':'Bake'}</span></div><div><b>${x.r.oven}</b><span>${x.r.unit==='fritter'?'Air fryer':'Oven'} · ${x.r.ovenF}</span></div><div><b class='mk-n'>${mk(x,SCL)}</b><span>${units(x)[0].toUpperCase()+units(x).slice(1)}</span></div></div><p class='rtn'>${x.r.tn}${x.r.source ? `<br>Adapted from <a href='${x.r.source}' target='_blank' rel='noopener noreferrer'>${x.r.author}</a>.` : ''}</p><p class='tkh'><span>Tap an ingredient or step to tick it off.</span><button type='button' class='tkc'${tkAny()?'':' hidden'}>Clear ticks</button></p><div class='rg'><div class='ri'><div class='rh'><h4>You'll need</h4><div class='sc' role='radiogroup' aria-label='Batch size'>${SCS.map(v=>`<button type='button' role='radio' data-s='${v}' aria-checked='${v===SCL}' tabindex='${v===SCL?0:-1}' aria-label='${v===.5?'Half':v+' times the'} batch'>${v===.5?'½':v}×</button>`).join('')}</div></div><p class='rnote' aria-live='polite'>${rnote(x,SCL)}</p><ul>${ingList(x,SCL)}</ul></div><div class='rm'><h4>Method</h4><ol>${x.r.m.map((s,j)=>`<li><button type='button' class='tk' data-tk='m${j}' aria-pressed='${tkHas('m',j)}'>${durB(s)}</button></li>`).join('')}</ol></div></div></section><section class='ix'><h3>Healthy swaps<span class='swn'>${swLbl(SCL)}</span></h3><div class='sw'>${swList(x,SCL).replace(/ class='fu in'/g,'')}</div></section><section class='dg'><div><h3>Serving tips</h3><p>${x.t}</p></div><div><h3>Storage</h3><p>${x.l}</p></div></section><section class='do'><h3>More recipes</h3><div class='ds'>${C.map((c,j)=>j===i?'':`<a class='oc' href='#${sl(c.n)}' style='background:${c.a}'><span>${pad(j+1)}</span><b>${c.n}</b><small>${c.t}</small></a>`).join('')}</div></section>${foot(i)}`;
  if(R){
-  if(!DR){DR=new THREE.WebGLRenderer({antialias:true,alpha:true});DR.domElement.setAttribute('aria-hidden','true');DR.setPixelRatio(Math.min(devicePixelRatio||1,2));DR.outputEncoding=THREE.sRGBEncoding;DM=new THREE.Scene();DM.add(new THREE.AmbientLight(0xffffff,.8));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(-.6,1,1.4);DM.add(l);DK=new THREE.OrthographicCamera(-1.725,1.725,1.725,-1.725,-10,10)}
+  if(!DR){DR=new THREE.WebGLRenderer({antialias:true,alpha:true});DR.domElement.setAttribute('aria-hidden','true');DR.setPixelRatio(Math.min(devicePixelRatio||1,2));DR.outputEncoding=THREE.sRGBEncoding;DM=new THREE.Scene();pastryLights(DM);DK=new THREE.OrthographicCamera(-1.725,1.725,1.725,-1.725,-10,10)}
   const S=Math.min(innerWidth*1.35,960),dc=$('dc');DR.setSize(S,S,false);dc.appendChild(DR.domElement);
-  DM.children.slice(2).forEach(o=>{disp(o);DM.remove(o)});
+  DM.children.filter(o=>!o.isLight).forEach(o=>{disp(o);DM.remove(o)});
   const g=new THREE.Group(),t=new THREE.Group(),c=M[i].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});
   t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};dSc=.85;dSp=0;
   
@@ -1209,11 +1233,11 @@ function scene(P){if(!SCN||!SCN.st.isConnected){const st=document.querySelector(
 const PC2={};function pAnim(){if(pRun)return;pRun=true;PC2.t=0;(function f(){pC+=(pT-pC)*ease(.14,clk(PC2));if(Math.abs(pT-pC)<.001)pC=pT;$('detail').style.setProperty('--p',pC);if(pC!==pT)requestAnimationFrame(f);else pRun=false})()}
 function lock(v){document.body.classList.toggle('dopen',v);document.querySelectorAll('body>header,#stage,.info').forEach(e=>v?e.setAttribute('inert',''):e.removeAttribute('inert'));if(v&&document.activeElement)document.activeElement.blur()}
 let OR=null,OS=null,OC=null,oCards=[],oRun=false;
-function oDraw(o){OS.children.slice(2).forEach(x=>OS.remove(x));OS.add(o.t);o.c.rotation.y=o.s;OR.render(OS,OC);o.ctx.clearRect(0,0,400,400);o.ctx.drawImage(OR.domElement,0,0,400,400)}
+function oDraw(o){OS.children.filter(o=>!o.isLight).forEach(x=>OS.remove(x));OS.add(o.t);o.c.rotation.y=o.s;OR.render(OS,OC);o.ctx.clearRect(0,0,400,400);o.ctx.drawImage(OR.domElement,0,0,400,400)}
 const OC2={};function oLoop(){if(dOpen<0||!oCards.some(o=>o.h)){oRun=false;OC2.t=0;return}const od=clk(OC2);oCards.forEach(o=>{if(o.h){o.s+=.008*od;oDraw(o)}});requestAnimationFrame(oLoop)}
-function dRefresh(){if(dOpen<0||!DM||!R)return;DM.children.slice(2).forEach(o=>{disp(o);DM.remove(o)});NEEDD=2;const g=new THREE.Group(),t=new THREE.Group(),c=M[dOpen].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};cardCookies($('detail'))}
+function dRefresh(){if(dOpen<0||!DM||!R)return;DM.children.filter(o=>!o.isLight).forEach(o=>{disp(o);DM.remove(o)});NEEDD=2;const g=new THREE.Group(),t=new THREE.Group(),c=M[dOpen].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};cardCookies($('detail'))}
 function cardCookies(de){oCards.forEach(o=>disp(o.t));oCards=[];if(!R)return;de.querySelectorAll('.oc canvas').forEach(x=>x.remove());
- if(!OR){OR=new THREE.WebGLRenderer({antialias:true,alpha:true});OR.setPixelRatio(1);OR.outputEncoding=THREE.sRGBEncoding;OR.setSize(400,400,false);OS=new THREE.Scene();OS.add(new THREE.AmbientLight(0xffffff,.8));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(-.6,1,1.4);OS.add(l);OC=new THREE.OrthographicCamera(-1.2,1.2,1.2,-1.2,-10,10)}
+ if(!OR){OR=new THREE.WebGLRenderer({antialias:true,alpha:true});OR.setPixelRatio(1);OR.outputEncoding=THREE.sRGBEncoding;OR.setSize(400,400,false);OS=new THREE.Scene();pastryLights(OS);OC=new THREE.OrthographicCamera(-1.2,1.2,1.2,-1.2,-10,10)}
  de.querySelectorAll('.oc').forEach(a=>{const j=C.findIndex(c=>sl(c.n)===a.getAttribute('href').slice(1)),cv=document.createElement('canvas');cv.width=cv.height=400;cv.setAttribute('aria-hidden','true');a.prepend(cv);
   const t=new THREE.Group(),c=M[j].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});t.rotation.x=.8;t.add(c);
   const o={a,cv,t,c,s:j*1.7,h:false,ctx:cv.getContext('2d')};a.onpointerenter=()=>{o.h=true;if(!oRun){oRun=true;oLoop()}};a.onpointerleave=()=>{o.h=false};oCards.push(o);oDraw(o)});
