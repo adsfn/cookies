@@ -1,5 +1,9 @@
 # Design & BPY Generation Rulebook
 
+## High Protein Cinnamon Bites
+
+Use the plate views to estimate a 48 mm wide bite with a 31 mm crown, tapered shoulder and flat base. Run `modeling/cinnamon.py` with frames 1, 4, 5 and 6 in that order followed by the output folder. Sample the toasted base from the right-hand bite in the bowl, blend the plate and hand views around the sides and project the face from frame 6 onto the crown. Keep fingers, plate and captions outside the texture. Anchor separate sugar facets to the crust.
+
 ## Peanut Butter Sandwiches
 
 Trace both edges of the intact upper sandwich in screenshot 5. Correct for perspective and use the same coordinates for the crown texture and fork relief. Blend the edges into the corresponding biscuit profiles from screenshot 3. Keep the plate, fingers and lettering outside the texture.

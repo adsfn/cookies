@@ -652,7 +652,7 @@ const C=[
 {n:"Sweet Potato Brownies",t:"A soft centre under a thin cacao crust",d:"Mashed sweet potato keeps each square moist. Dark chocolate melts into the top, finished with flakes of sea salt.",p:["Oat flour","Dark chocolate"],b:"#7a4b33",c:"#3a2118",a:"#b9825c"},
 {n:"Glazed Apple Fritters",t:"Cinnamon apples in every fold",d:"Greek yogurt dough, air-fried until golden and dipped in vanilla glaze.",p:["Air fryer","Nut-free"],b:"#cc834b",c:"#f7ddbf",a:"#f2a65a"},
 {n:"Peanut Butter Sandwiches",t:"Three ingredients, two golden layers",d:"Fork-pressed almond flour cookies with a creamy peanut butter filling and a hint of maple.",p:["Vegan","Almond flour"],b:"#d69856",c:"#a75924",a:"#efb572"},
-{n:"Blueberry Walnut",t:"Fruity with a good crunch",d:"Wild blueberries and walnuts, bound with banana. Omega-3 packed.",p:["No added sugar","Omega-3"],b:"#c9a27a",c:"#4d5a96",a:"#a9b4e6"}
+{n:"High Protein Cinnamon Bites",t:"A warm coat of cinnamon sugar",d:"Greek yogurt gives these golden bites a soft, bready centre. Roll them in cinnamon sugar while they’re warm.",p:["Greek yogurt","No yeast"],b:"#d68e4c",c:"#a45324",a:"#e9ab66"}
 ];
 const n=C.length,$=id=>document.getElementById(id);
 const rnd=s=>()=>(s=Math.sin(s*9301+49297)*233280,s-Math.floor(s));
@@ -686,7 +686,7 @@ C.forEach((k,i)=>{
 }catch(e){R=null;$('stage').classList.remove('gl')}}
 if(R&&THREE.GLTFLoader){try{
 /* per-recipe cookie textures, cached as their own files */
-const TEX=["assets/cookie-oat-date.jpg",null,null,null,null,"assets/cookie-blueberry-walnut.jpg"];let TL=0;
+const TEX=["assets/cookie-oat-date.jpg",null,null,null,null,null];let TL=0;
 function ldFail(e){if(e)console.error(e);const b=document.getElementById('lderr');if(b&&b.hidden)b.hidden=false}
 document.addEventListener('click',e=>{if(e.target.closest('#lderrB'))location.reload()});
 function mkTex(u,i){const im=new Image(),t=new THREE.Texture(im);im.onerror=()=>ldFail(new Error('texture '+u));t.flipY=false;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;im.onload=()=>{t.image=im;t.needsUpdate=true;wake();NEEDD=2;if(++TL===TEX.filter(Boolean).length&&window.dRefresh)dRefresh()};im.src=u;return t}
@@ -734,7 +734,7 @@ const PC={
  berry:r=>{const d=(7+r()*2.5)*MM,R=d/2,g=warp(new THREE.SphereGeometry(1,18,14),v=>{if(v.y>.9)v.y-=(v.y-.9)*1.7;v.x*=R;v.z*=R;v.y*=R*.86});const c1=H('#34355f'),c2=H('#8086b0'),c3=H('#18172d');return{g,c:v=>{const n=.5+.5*Math.sin(v.x*4+v.z*3+v.y*2)*Math.sin(v.y*5-v.z*2.5);return v.y>R*.62*2-R*.3&&Math.hypot(v.x,v.z)<R*.3?c3:mix(c1,c2,n*.6)},gl:1,sink:R*.55,gap:R*.5}}};
 /* Shared cookie meshes have no exposed chocolate. */
 const CKV=C.map(()=>0);
-const TOP=[[['oat',24],['date',6]],[],[],[],[],[['berry',11],['walnut',6]]];
+const TOP=[[['oat',24],['date',6]],[],[],[],[],[]];
 function segD(a,b,c,d){const cl=v=>Math.max(0,Math.min(1,v)),dd=(p,q,r)=>{const ux=r[0]-q[0],uy=r[1]-q[1],l=ux*ux+uy*uy,t=l?cl(((p[0]-q[0])*ux+(p[1]-q[1])*uy)/l):0;return Math.hypot(p[0]-q[0]-t*ux,p[1]-q[1]-t*uy)};return Math.min(dd(a,c,d),dd(b,c,d),dd(c,a,b),dd(d,a,b))}
 function merge(gs){let n=0;gs.forEach(g=>n+=g.attributes.position.count);const K=['position','normal','color'],A=K.map(()=>new Float32Array(n*3));let o=0;gs.forEach(g=>{K.forEach((k,x)=>A[x].set(g.attributes[k].array,o*3));o+=g.attributes.position.count});const m=new THREE.BufferGeometry();K.forEach((k,x)=>m.setAttribute(k,new THREE.BufferAttribute(A[x],3)));return m}
 function addTops(me,g,i,q){const r=rnd(i*31+7),M=hmap(g),bb=M.bb,R=Math.min(bb.max.x,-bb.min.x,bb.max.y,-bb.min.y)*.8,Y=new THREE.Vector3(0,1,0),X=new THREE.Vector3(1,0,0),placed=[],bk={m:[],s:[]},v=new THREE.Vector3(),e=.25*MM;
@@ -792,6 +792,7 @@ loadPastry(1,'assets/banana-bread.glb');
 loadPastry(2,'assets/sweet-potato-brownies.glb');
 loadPastry(3,'assets/apple-fritters.glb');
 loadPastry(4,'assets/peanut-butter-sandwiches.glb');
+loadPastry(5,'assets/cinnamon-bites.glb');
 
 R.outputEncoding=THREE.sRGBEncoding;
 /* the model is its own cached file; until it arrives (or if it fails) the simple lathe cookies stay */
@@ -928,14 +929,14 @@ const durT=t=>t.replace(DUR,(m,a,b,o,str)=>{const pre=str.slice(0,o),s0=Math.max
 /* which ingredients each step uses: each one is shown at the first step that mentions it */
 const IKX={'85% dark chocolate':['chocolate'],'flax + water':['flax']};
 const ikey=n=>n.split(',')[0].replace(/\(.*?\)/g,'').replace(/\b(ground|large|medium|unsweetened|ripe|roasted|wild|runny|flaky|extract|chopped|mashed|zested|frozen|plant)\b/g,'').replace(/\s+/g,' ').trim().toLowerCase();
-function stepIng(x){if(x.r.unit==='sandwich')return [[],[0,1,2],[],[],[],[3]];const I=x.r.i,K=I.map(a=>ikey(a[1])),last=K.map(k=>k.split(' ').pop()),AMB=/^(flour|sugar|oil|syrup|purée|powder|milk|butter|juice|zest|water|salt)$/;
+function stepIng(x){if(x.r.unit==='bite')return [[],[0,1,2,3],[],[4],[],[5,6]];if(x.r.unit==='sandwich')return [[],[0,1,2],[],[],[],[3]];const I=x.r.i,K=I.map(a=>ikey(a[1])),last=K.map(k=>k.split(' ').pop()),AMB=/^(flour|sugar|oil|syrup|purée|powder|milk|butter|juice|zest|water|salt)$/;
  const al=I.map((a,j)=>{if(a[0]==='To finish')return [a[1]];const k=K[j],w=last[j],s=[k,...(IKX[k]||[])];if(k.includes(' or '))s.push(...k.split(' or '));if(/s$/.test(k))s.push(k.slice(0,-1));if(k.includes(' ')&&(!AMB.test(w)||last.filter(v=>v===w).length===1))s.push(w);if(/^ground (?!flax)/.test(a[1]))s.push('spices');return s});
  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),used=new Set();
  return x.r.m.map(t=>I.map((a,j)=>j).filter(j=>!used.has(j)&&al[j].some(k=>new RegExp('\\b'+esc(k)+'(e?s)?\\b','i').test(t))).map(j=>(used.add(j),j)))}
 const mk=(x,s)=>Math.round(+x.r.makes*s);
 const unit=x=>x.r.unit||'cookie';
 const units=x=>unit(x)==='sandwich'?'sandwiches':unit(x)+'s';
-const rnote=(x,s)=>s===1?'':x.r.unit==='sandwich'?`Makes about ${mk(x,s)} sandwiches. Shape ${mk(x,s)*2} cookies and bake one tray at a time.`:x.r.unit==='brownie'?`Makes ${mk(x,s)} brownies. ${s<1?'Use a smaller dish':'Divide between matching dishes'} to keep the batter depth the same.`:x.r.unit==='fritter'?`Makes ${mk(x,s)} fritters. Air-fry in a single layer, one basket at a time.`:s<1?`Half batch · makes ${mk(x,s)} cookies. Times and oven temperature stay the same.`:`${s}× batch · makes ${mk(x,s)} cookies. Bake one tray at a time; times and oven temperature stay the same.`;
+const rnote=(x,s)=>s===1?'':x.r.unit==='bite'?`Makes ${mk(x,s)} bites. Keep each piece about 30 g and bake one tray at a time.`:x.r.unit==='sandwich'?`Makes about ${mk(x,s)} sandwiches. Shape ${mk(x,s)*2} cookies and bake one tray at a time.`:x.r.unit==='brownie'?`Makes ${mk(x,s)} brownies. ${s<1?'Use a smaller dish':'Divide between matching dishes'} to keep the batter depth the same.`:x.r.unit==='fritter'?`Makes ${mk(x,s)} fritters. Air-fry in a single layer, one basket at a time.`:s<1?`Half batch · makes ${mk(x,s)} cookies. Times and oven temperature stay the same.`:`${s}× batch · makes ${mk(x,s)} cookies. Bake one tray at a time; times and oven temperature stay the same.`;
 document.addEventListener('click',e=>{const b=e.target.closest('.sc button');if(!b)return;const s=+b.dataset.s;if(s===SCL)return;SCL=s;const x=D[dOpen];if(!x)return;
  const sec=$('recipe'),ul=sec.querySelector('.ri ul'),rc=sec.querySelector('.rcp'),sw=$('dbody').querySelector('.sw');sw.classList.add('sw8');$('dbody').querySelector('.swn').textContent=swLbl(s);sec.querySelectorAll('.sc button').forEach(o=>{const on=+o.dataset.s===s;o.setAttribute('aria-checked',on);o.tabIndex=on?0:-1});
  ul.classList.add('sw8');rc.classList.add('sw8');sec.querySelector('.rnote').textContent=rnote(x,s);const dr=$('dbody').querySelector('.dr');if(dr)dr.textContent=`Makes ${mk(x,s)} ${units(x)}`;
@@ -1130,13 +1131,22 @@ const D=[
      'Bake for 8–10 minutes, until the edges are lightly golden. Let the cookies cool completely on the tray.',
      'Spread the reserved peanut butter on the flat side of every other cookie. Top with the remaining cookies, fork marks facing out.'],
   w:[['Smooth peanut butter','Crunchy filling','Keep the dough smooth and use crunchy peanut butter between the cookies.'],['Maple syrup','Honey','Use the same volume. This version is no longer vegan.'],['Peanut butter','Almond butter','Choose a creamy almond butter with a similar consistency for the dough and filling.']] }},
-{g:'Wild blueberries, walnuts, ripe banana, oat flour, lemon zest.',t:'Great for breakfast on the go. Keep in the fridge in warm weather.',l:'Fridge, up to 4 days. Freezes well for 2 months.',
- v:[['c','you use certified gluten-free oats and oat flour.'],['y',''],['s','Swap the walnuts for sunflower seeds.'],['y','']],al:'Tree nuts (walnuts).',
- lc:[['Underneath','Golden at 14–16 minutes. Lift one to check.','edge'],['Top','Pale and set; it browns underneath first.','centre'],['Berries','Whole and round, not burst.','berry']],
- r:{prep:'15 min',bake:'15 min',tot:'30 min',tn:'Then let them cool on a rack before eating or storing.',oven:'175 °C',ovenF:'350 °F',makes:'14',
-  i:[['2 · 225 g','ripe bananas, mashed'],['2 tbsp · 30 ml','coconut oil, melted'],['1 tsp','vanilla extract'],['1','lemon, zested'],['1¼ cups · 125 g','oat flour'],['½ cup · 45 g','rolled oats'],['½ tsp','baking powder'],['¼ tsp','sea salt'],['¾ cup · 110 g','wild blueberries, frozen'],['½ cup · 55 g','walnuts, chopped']],
-  m:['Heat the oven to 175 °C (350 °F) and line a tray.','Mash the bananas well, then stir in the coconut oil, vanilla and lemon zest.','Add the oat flour, oats, baking powder and salt and mix until combined.','Gently fold in the blueberries straight from frozen, so they do not bleed, along with the walnuts.','Scoop onto the tray and flatten; these do not spread. Bake 14–16 minutes, until golden underneath.','Cool on a rack. Keep them in the fridge.'],
-  w:[['Walnuts','Sunflower seeds','Nut-free, and still crunchy.'],['Blueberries','Raspberries','Fresh or frozen both work.'],['Oat flour','Spelt flour','Same weight, if gluten is fine.']]}}];
+{g:'White bread flour, Greek yogurt, baking powder, cinnamon, granulated sugar.',
+ t:'Roll the bites in cinnamon sugar as soon as they’re cool enough to handle. The warmth helps the sugar stick.',
+ l:'Best served warm. Keep cooled bites in a sealed container and reheat briefly before serving.',
+ v:[['n','Bread flour contains wheat.'],['n','Made with Greek yogurt.'],['y',''],['n','Made with Greek yogurt.']],al:'Wheat and milk. Egg if using egg wash.',
+ lc:[['Golden sides','Leave space between bites so the sides brown evenly.','edge'],['Soft centre','Knead just until smooth to keep the crumb tender.','centre'],['Cinnamon sugar','Turn each warm bite in the coating to catch the sugar on all sides.','chip']],
+ r:{unit:'bite',prep:'15 min',bake:'13–20 min',tot:'~35 min',tn:'The coating amounts are estimates. Nutrition assumes the full sugar coating and a light mist of cooking spray.',
+  source:'https://www.instagram.com/p/DOyUwMODXxb/',author:'@panaceapalm, who credits @brooklynbridget for the recipe and @jenna.fitness for the video',
+  oven:'190 °C',ovenF:'375 °F',makes:'10',
+  i:[['120 g','white bread flour'],['1 tsp','baking powder'],['¼ tsp','salt'],['180 g','plain 0% Greek yogurt'],['A light coat','cooking spray or egg wash'],['2 tbsp','granulated sugar, for coating'],['1 tsp','ground cinnamon, for coating']],
+  m:['Heat the oven to 190 °C (375 °F). Line a baking tray with parchment.',
+     'Whisk the bread flour, baking powder and salt together. Stir in the Greek yogurt until a shaggy dough forms.',
+     'On a lightly floured surface, knead just until smooth. Roll into a log and cut into pieces of about 30 g each.',
+     'Roll each piece into a ball. Space them apart on the tray and mist with cooking spray or brush lightly with egg wash.',
+     'Bake for 13–15 minutes with the fan on or 20 minutes without a fan, until golden and baked through.',
+     'Mix the sugar and cinnamon in a shallow bowl. Roll the warm bites in the mixture and serve.'],
+  w:[['Cooking spray','Egg wash','Brush on a thin layer of beaten egg for a deeper golden crust.'],['Granulated sugar','Caster sugar','The finer crystals cling easily to the warm bites.'],['Ground cinnamon','Pumpkin pie spice','Use the same amount for a hint of ginger and nutmeg.']]}}];
 let DR=null,DM=null,DK=null,dObj=null,dOpen=-1,dRun=false,dHv=false,dSp=0,dSc=.6,dTx=0,dTy=0;
 /* dietary answers: yes, an easy swap away, or no, always in words */
 const DVL=['Gluten-free','Vegan','Nut-free','Dairy-free'],DVS={y:'Yes',c:'Yes, if',s:'Not as written',n:'No'};
@@ -1189,8 +1199,8 @@ function dReveal(de){de.querySelectorAll('.ix,.dg,.do').forEach(s=>{let k=0;s.qu
 let RIO=null,RVT=0;
 let dMx=-1e4,dMy=-1e4,lastS=0;addEventListener('pointermove',e=>{dMx=e.clientX;dMy=e.clientY});
 let pT=0,pC=0,pRun=false,pS=0,pP=0,dRy=0,dTl=.8,HTX=0,HTY=0,HW=0;
-const ING={'peanut butter':'Binds the dough and makes a creamy filling. Stir the jar first to mix in the oil.','sweet potato':'Mash until smooth for a moist, even crumb.','maple syrup or honey':'Either gives the batter sweetness and moisture. Choose one.','cacao powder':'Gives the whole square its deep chocolate flavour.','dark chocolate chips':'Melt into glossy pockets as the brownies bake.','apples':'Simmer until tender so the pieces fold into the dough.','greek yogurt':'Binds the flour and gives the crumb a gentle tang.','all-purpose flour':'Helps the folds hold together around the fruit.','powdered sugar':'Dissolves quickly to give the glaze a silky finish.','rolled oats':'Slow-release energy and plenty of fibre.','medjool dates':'Natural caramel sweetness, no refined sugar.','almond flour':'Gluten-free, with a soft, nutty crumb.','cinnamon':'Warm spice that brings out natural sweetness.','sea salt':'A pinch to sharpen every flavour.','brown butter':'Toasted milk solids give the dough its nutty flavour.','chocolate chips':'Melt into little pockets in the soft banana crumb.','oat flour':'Wholegrain and gentle on the texture.','maple syrup':'Pure, lightly sweet and unrefined.','vanilla':'Real vanilla for a rounded aroma.','chickpea flour':'Protein-rich and naturally gluten-free.','85% dark chocolate':'Deep cocoa flavour with little sugar.','cacao nibs':'Crunchy, bitter-sweet and full of antioxidants.','coconut sugar':'A gentle, caramel-like sweetener.','ginger':'A warming, zesty kick.','nutmeg':'Soft, sweet spice with a cosy aroma.','shredded coconut':'Chewy, tropical and naturally sweet.','lime zest':'Bright citrus oils for a fresh finish.','coconut oil':'Gives a tender bite and light richness.','wild blueberries':'Small, tangy and packed with antioxidants.','walnuts':'Crunchy and rich in omega-3.','ripe banana':'Binds the dough and sweetens it naturally.','lemon zest':'A sunny, aromatic lift.'};
-const NU=[[148,3,3,6,5],[250,5,3,13,19],[110,3,2,8,5],[195,7,2,21,2],[230,8,3,10,17],[144,4,3,6,6]];
+const ING={'peanut butter':'Binds the dough and makes a creamy filling. Stir the jar first to mix in the oil.','sweet potato':'Mash until smooth for a moist, even crumb.','maple syrup or honey':'Either gives the batter sweetness and moisture. Choose one.','cacao powder':'Gives the whole square its deep chocolate flavour.','dark chocolate chips':'Melt into glossy pockets as the brownies bake.','apples':'Simmer until tender so the pieces fold into the dough.','greek yogurt':'Binds the flour and gives the crumb a gentle tang.','all-purpose flour':'Helps the folds hold together around the fruit.','powdered sugar':'Dissolves quickly to give the glaze a silky finish.','rolled oats':'Slow-release energy and plenty of fibre.','medjool dates':'Natural caramel sweetness, no refined sugar.','almond flour':'Gluten-free, with a soft, nutty crumb.','cinnamon':'Warm spice that brings out natural sweetness.','sea salt':'A pinch to sharpen every flavour.','brown butter':'Toasted milk solids give the dough its nutty flavour.','chocolate chips':'Melt into little pockets in the soft banana crumb.','oat flour':'Wholegrain and gentle on the texture.','maple syrup':'Pure, lightly sweet and unrefined.','vanilla':'Real vanilla for a rounded aroma.','chickpea flour':'Protein-rich and naturally gluten-free.','85% dark chocolate':'Deep cocoa flavour with little sugar.','cacao nibs':'Crunchy, bitter-sweet and full of antioxidants.','coconut sugar':'A gentle, caramel-like sweetener.','ginger':'A warming, zesty kick.','nutmeg':'Soft, sweet spice with a cosy aroma.','shredded coconut':'Chewy, tropical and naturally sweet.','lime zest':'Bright citrus oils for a fresh finish.','coconut oil':'Gives a tender bite and light richness.','white bread flour':'Gives the bites a springy, chewy crumb.','baking powder':'Helps the dough puff up in the oven.','granulated sugar':'Adds a crisp coating to the warm crust.','ripe banana':'Binds the dough and sweetens it naturally.','lemon zest':'A sunny, aromatic lift.'};
+const NU=[[148,3,3,6,5],[250,5,3,13,19],[110,3,2,8,5],[195,7,2,21,2],[230,8,3,10,17],[65,3.3,0.5,3.2,0.3]];
 const KF=[[0,0,36,.92,0,.8],[.1,0,0,1,.8,.8],[.2,0,-3,1.06,1.2,.8],[.38,-22,0,.88,2.6,.95],[.64,-22,2,.9,4.2,.62],[.8,26,0,.84,5.3,.8],[.9,7,0,.95,5.95,.8],[1,0,0,1,6.283,.8]];
 const sm=t=>t*t*(3-2*t),cp=v=>Math.min(1,Math.max(0,v)),win=(P,a,b,c,d)=>sm(cp((P-a)/(b-a)))*(1-sm(cp((P-c)/(d-c))));
 function scene(P){if(!SCN||!SCN.st.isConnected){const st=document.querySelector('#dbody .dst');if(!st)return;SCN={st,L:{}};['h2','.dl,.dr','.s2','.s3','.s4','.s5'].forEach(q=>SCN.L[q]=[...st.querySelectorAll(q)])}const st=SCN.st,sp=(k,v)=>{v=Math.round(v*1e4)/1e4;if(SCN[k]!==v){SCN[k]=v;st.style.setProperty(k,v)}};let i=0;while(i<KF.length-2&&P>KF[i+1][0])i++;const a=KF[i],b=KF[i+1],t=cp((P-a[0])/(b[0]-a[0])),p0=KF[Math.max(i-1,0)],p3=KF[Math.min(i+2,KF.length-1)],v=[1,2,3,4,5].map(j=>{const A=p0[j],B=a[j],C=b[j],D=p3[j];return .5*(2*B+(C-A)*t+(2*A-5*B+4*C-D)*t*t+(3*B-3*C+D-A)*t*t*t)}),m=innerWidth<700;
@@ -1211,6 +1221,7 @@ function cardCookies(de){oCards.forEach(o=>disp(o.t));oCards=[];if(!R)return;de.
 const amp=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes('&')&&n.parentElement&&!n.parentElement.closest('.amp,script,style,textarea')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split('&').forEach((p,i)=>{if(i){const s=document.createElement('span');s.className='amp';s.textContent='&';f.appendChild(s)}if(p)f.appendChild(document.createTextNode(p))});n.replaceWith(f)})};
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)amp(n);else if(n.nodeType===3&&n.parentElement)amp(n.parentElement)}))).observe(document.body,{childList:true,subtree:true});amp(document.body);
 function route(){
+ if(location.hash==='#blueberry-walnut')history.replaceState(null,'','#high-protein-cinnamon-bites');
  if(location.hash==='#coconut-lime')history.replaceState(null,'','#peanut-butter-sandwiches');
  if(location.hash==='#dark-cacao')history.replaceState(null,'','#sweet-potato-brownies');
  if(location.hash==='#pumpkin-spice')history.replaceState(null,'','#glazed-apple-fritters');
