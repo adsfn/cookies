@@ -333,7 +333,7 @@ def build(master,images):
     print('Body triangles:', len(shell.faces), flush=True)
 
 
-def studio():
+def studio(stem='banana-bread', lens=63, aim_height=.009):
     scene=bpy.context.scene
     bpy.context.preferences.filepaths.save_version = 0
     scene.render.engine='CYCLES'
@@ -352,10 +352,10 @@ def studio():
         obj=bpy.data.objects.new(data.name,data)
         rig.objects.link(obj)
         obj.location=position
-        obj.rotation_euler=(Vector((0,0,.009))-obj.location).to_track_quat('-Z','Y').to_euler()
+        obj.rotation_euler=(Vector((0,0,aim_height))-obj.location).to_track_quat('-Z','Y').to_euler()
         return obj
     camera=bpy.data.cameras.new('Product camera')
-    camera.lens=63
+    camera.lens=lens
     camera.clip_start=.001
     scene.camera=aim(camera,(.012,-.105,.161))
     for name,position,power,size,colour in [
@@ -367,8 +367,8 @@ def studio():
         light.size=size
         light.color=colour
         aim(light,position)
-    scene.render.filepath=str(OUT/'banana-bread.png')
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'banana-bread.blend'))
+    scene.render.filepath=str(OUT/(stem+'.png'))
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/(stem+'.blend')))
     bpy.ops.render.render(write_still=True)
 
 

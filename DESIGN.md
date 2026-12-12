@@ -15,7 +15,7 @@ colors:
   accent-oat-date: "#e8b36a"
   accent-brown-butter-banana-bread: "#f0c98a"
   accent-dark-cacao: "#b9825c"
-  accent-pumpkin-spice: "#f2a65a"
+  accent-glazed-apple-fritters: "#f2a65a"
   accent-coconut-lime: "#b8d98a"
   accent-blueberry-walnut: "#a9b4e6"
 typography:
@@ -183,7 +183,7 @@ Each recipe defines an accent (`a` in the recipe data). It drives `--acc` on the
 - **Oat Gold** (accent-oat-date): Oat & Date. It is also the default `--acc` before any cookie is chosen, so it shows on About and in link underlines.
 - **Brown Butter** (accent-brown-butter-banana-bread): Brown Butter Banana Bread.
 - **Cacao Clay** (accent-dark-cacao): Dark Cacao.
-- **Pumpkin Amber** (accent-pumpkin-spice): Pumpkin Spice.
+- **Apple Amber** (accent-glazed-apple-fritters): Glazed Apple Fritters.
 - **Lime Leaf** (accent-coconut-lime): Coconut Lime.
 - **Blueberry Haze** (accent-blueberry-walnut): Blueberry Walnut.
 
