@@ -2,9 +2,9 @@
 
 ## Peanut Butter Sandwiches
 
-Project the intact upper sandwich from screenshot 5 onto the crown. Wrap the lower biscuit from screenshot 3 around the rim. Match the crosshatch relief to the photographed highlights and recesses. Keep the plate, fingers and lettering outside the texture.
+Trace both edges of the intact upper sandwich in screenshot 5. Correct for perspective and use the same coordinates for the crown texture and fork relief. Blend the edges into the corresponding biscuit profiles from screenshot 3. Keep the plate, fingers and lettering outside the texture.
 
-Follow Sydney Sollman’s reel for the twin lobes, deep fork impressions and golden almond crumb. Estimate a 70 × 40 mm footprint, two 9 mm biscuits and a 3 mm peanut butter seam. Model the filling as a separate faceted layer. Offset the paired biscuits slightly, break up the rims with fine crumbs and cut two sets of crossing grooves into each outer face. Keep the ridges pale, the valleys toasted and the peanut butter a little glossier.
+Follow Sydney Sollman’s reel for the twin lobes, deep fork impressions and golden almond crumb. Estimate two 10.3 mm biscuits and a 2.6 mm peanut butter seam. Offset the paired biscuits slightly and mirror the photographed surface onto the unseen underside. Model the filling as a separate glossy layer that bulges at the waist.
 
 ## Sweet Potato Brownies
 
