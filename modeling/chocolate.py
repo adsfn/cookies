@@ -30,7 +30,7 @@ chunks = [[(315,1018),(322,980),(338,959),(380,936),(390,946),(402,1037),(333,10
           [(444,953),(452,943),(473,949),(523,972),(534,985),(532,1017),
            (509,1036),(470,1047),(446,1044)],
           [(357,1147),(365,1129),(397,1119),(454,1096),(434,1136),(376,1181),(366,1177)]]
-mm, rings, span = .208, 83, 410
+mm, rings, span = .208, 91, 468
 angles = np.array(outline)-[cx,cy]
 theta = np.arctan2(-angles[:,1],angles[:,0])
 radius = np.linalg.norm(angles,axis=1)
@@ -68,11 +68,22 @@ def bake():
     rgb *= np.clip(1.13-.19*x/165+.045*y/165,.92,1.32)[...,None]
     blur = sum(np.roll(rgb,(i,j),(0,1)) for i in (-4,0,4) for j in (-4,0,4))/9
     rgb += np.clip((rgb-blur)*.76,-.075,.065)
-    # Stretch the outside UV band away from the crown. The side only samples
-    # the toasted perimeter, so the bottom chocolate piece never repeats.
-    side = sample(frame,cx+(rim-6)*np.cos(a),cy-(rim-6)*np.sin(a))
-    fade = np.clip((radius-rim-1)/6,0,1)[...,None]
-    rgb += fade*(side*.94-rgb)
+    # Continue the photographed crust around the rolled edge. Use local dough
+    # colour, excluding deep shadows and chocolate, with independent crumb grain.
+    band = radius-rim
+    mask = band > -17
+    X,Y = x[mask],y[mask]
+    depth = band[mask]
+    dough = np.median(rgb[(band > -22) & (band < -9) & (rgb[:,:,1] > .35)],axis=0)
+    grain = model.noise(X,Y,1.3,16)
+    toast = model.noise(X,Y,10,13)
+    # Short, uneven fissures following the slope, as in the side view at 4s.
+    angle = a[mask] + .009*model.noise(X,Y,5,11) + .003*grain
+    split = model.noise(165*np.cos(angle),165*np.sin(angle),12,23)
+    cracks = np.exp(-230*split**2)*np.clip(.38+toast*.47-depth*.016,0,1)
+    shade = .98-.002*depth+.035*toast+.052*grain-.36*cracks
+    fade = np.clip((depth+17)/18,0,1)
+    rgb[mask] += (dough*shade[:,None]-rgb[mask])*(fade*fade*(3-2*fade))[:,None]
     return np.clip(rgb,0,1)
 
 
@@ -84,12 +95,18 @@ height = np.clip((tone-blur)*3.5,-1.35,.82)+1.65*(blur-.44)
 shell = model.Shell()
 uv = []
 for j in range(rings+1):
-    r = j/rings
+    # Space the final rings by distance along the curve, including their UVs.
+    arc = max(0,j-68)*np.pi/(2*(rings-68))
+    r = .82*j/68 if j<=68 else .82+.18*np.sin(arc)
     a = (np.arange(max(1,5*j))+.32*np.sin(j*2.2))*2*np.pi/max(1,5*j)
     x,y = border(a)*r*np.array([np.cos(a),np.sin(a)])
     u,v = cx+x,cy-y
-    z = 12.7-1.4*r*r-5.9*r**10+1.35*np.exp(-((r-.79)/.106)**2)
-    z += sample(height[:,:,None],(.5+x/span)*767,(.5+y/span)*767)[:,0]
+    z = 12.7-1.4*r*r+.75*np.exp(-((r-.79)/.106)**2)
+    # Roll the last 6 mm of the crown down a quarter ellipse.
+    z -= 5.7*(1-np.cos(arc))
+    extra = .18*border(a)*(arc-np.sin(arc))
+    X,Y = x+extra*np.cos(a),y+extra*np.sin(a)
+    z += (1-.75*np.sin(arc)**2)*sample(height[:,:,None],(.5+X/span)*767,(.5+Y/span)*767)[:,0]
     z += .2*model.noise(x,y,13,9)
     for k,poly in enumerate(chunks):
         d = chunk_distance(u,v,poly)
@@ -101,10 +118,14 @@ for j in range(rings+1):
         t = np.clip((d+3)/10,0,1)
         z += (cap-z)*t*t*(3-2*t)-.56*np.exp(-((d+2)/3)**2)
     shell.ring(list(zip(mm*x,mm*y,z)))
-    uv.extend(zip(.5+x/span,.5+y/span))
-for width,level,offset in [(1.012,.78,5),(1.016,.52,11),(1,.26,17),(.965,.07,21),(.93,0,23)]:
-    shell.ring(list(zip(mm*x*width,mm*y*width,z*level)))
-    uv.extend(zip(.5+(x+offset*np.cos(a))/span,.5+(y+offset*np.sin(a))/span))
+    uv.extend(zip(.5+X/span,.5+Y/span))
+for arc in np.linspace(0,np.pi/2,17)[1:]:
+    offset = extra+5.5*arc/mm
+    X,Y = x+offset*np.cos(a),y+offset*np.sin(a)
+    crumb = sample(height[:,:,None],(.5+X/span)*767,(.5+Y/span)*767)[:,0]
+    inset = 5.6*(1-np.cos(arc))-.45*crumb*np.sin(2*arc)
+    shell.ring(list(zip(mm*x-inset*np.cos(a),mm*y-inset*np.sin(a),z*(1-np.sin(arc)))))
+    uv.extend(zip(.5+X/span,.5+Y/span))
 shell.ring([(0,0,0)])
 uv.append((.5,.5))
 group = bpy.data.collections.new('Chocolate chip cookies')
