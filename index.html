@@ -398,7 +398,7 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 }
 .hl:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
 #about .dtop{background:var(--bg)}
-.ab-story{--rail:clamp(44px,6vw,88px);--step:clamp(44px,8svh,76px);position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+.ab-story{--rail:clamp(44px,6vw,88px);--step:clamp(50px,9.25svh,88px);position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
 .ab-story>*{grid-area:1/1}
 /* Keep the full stack inside the story when sticky positioning reaches the last section. */
 .ab-index{position:sticky;top:calc(50svh + 41px - 2.5 * var(--step));align-self:start;width:var(--rail);z-index:2}
@@ -1106,7 +1106,8 @@ function initAbout(a){
   button.append(document.createElement('span'));
   button.firstChild.textContent=name;
   button.onclick=()=>{
-   a.scrollTo({top:i?section.offsetTop+story.offsetTop-header.offsetHeight:0,
+   const inset=Math.max(header.offsetHeight,a.clientHeight*.35-section.offsetHeight/2);
+   a.scrollTo({top:i?section.offsetTop+story.offsetTop-inset:0,
     behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
    sync();
   };
