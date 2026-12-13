@@ -382,6 +382,38 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 }
 .hl:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
 #about .dtop{background:var(--bg)}
+.ab-story{--rail:clamp(44px,6vw,88px);--step:clamp(44px,8svh,76px);position:relative;overflow:clip}
+.ab-index{position:sticky;top:calc(50svh + 38px);height:0;width:var(--rail);z-index:2}
+.ab-stops{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);display:grid}
+.ab-stops::before{content:'';position:absolute;left:50%;inset-block:calc(var(--step)/2);width:1px;background:var(--muted);opacity:.55}
+.ab-stop{position:relative;display:grid;place-items:center;width:44px;height:var(--step);padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
+.ab-stop::before{content:'';width:12px;height:12px;border:1.5px solid currentColor;border-radius:2px;background:var(--bg);transform:rotate(45deg)}
+.ab-stop[aria-current]::before{background:#f29246;border-color:var(--ink);transform:rotate(45deg) scale(1.45)}
+.ab-stop:focus-visible{outline:2px solid var(--ink);outline-offset:-3px;border-radius:12px}
+.ab-stop span{position:absolute;left:100%;white-space:nowrap;font:600 1rem/1.2 Fraunces,Georgia,serif;color:var(--ink);visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .ab-stop::before{transition:transform .25s,background .25s,border-color .25s}
+}
+@media(hover:hover){
+  .ab-stop:hover::before{border-color:#f29246}
+}
+.ab-story .ab-sec{padding-left:calc(var(--rail) + 12px)}
+.ab-story .ab-hero{padding-inline:var(--rail)}
+@media(min-width:1100px){
+  .ab-stop:is([aria-current],:hover,:focus-visible) span{visibility:visible}
+  .ab-story .ab-sec{padding-left:calc(var(--rail) + 140px);grid-template-columns:minmax(135px,1fr) minmax(0,3fr)}
+  .ab-story .ab-hero{padding-inline:calc(var(--rail) + 125px)}
+}
+@media(max-width:699px){
+  .ab-story .ab-sec{padding-left:var(--rail)}
+  .ab-story .ab-h{font-size:clamp(1.6rem,9vw,3.9rem)}
+  .ab-story .ab-list{grid-template-columns:1fr}
+  .ab-stop::before{width:9px;height:9px}
+}
+@media(max-height:340px){
+  .ab-index{top:calc(50svh + 41px)}
+  .ab-story{--step:calc((100svh - 82px)/5)}
+}
 .ab-hero{position:relative;overflow:clip;min-height:min(78svh,760px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px clamp(20px,4vw,48px) 10vh}
 .ab-hero::before{content:'';position:absolute;left:50%;top:50%;width:min(96vw,68svh,640px);aspect-ratio:1;border-radius:50%;background:var(--acc);opacity:.28;transform:translate(-50%,-50%) scale(.6);animation:abc 1.4s cubic-bezier(.22,1,.36,1) .15s both}
 @keyframes abc{from{opacity:0;transform:translate(-50%,-50%) scale(.45)}to{opacity:.28;transform:translate(-50%,-50%) scale(1)}}
@@ -896,6 +928,47 @@ const aboutHTML=()=>`<section class='ab-hero'><p class='ab-eye'>About Crumb &amp
 <section class='ab-sec'><h3>In every recipe</h3><ul class='ab-list'>${['Ingredients in cups and grams','Step-by-step method','Prep and cooking times','Cooking temperature in °C and °F','Nutrition per serving','Healthy swaps','Batch sizes from ½× to 3×'].map((t,n)=>`<li class='ab-fu' style='--d:${(n*.04).toFixed(2)}s'>${t}</li>`).join('')}</ul></section>
 <section class='ab-sec'><h3>Who we are</h3><div class='ab-body'><p class='ab-lead ab-fu'>Four people, one mission: better cookies for better health.</p><p class='ab-fu' style='--d:.08s'>Crumb &amp; Co. was founded by Benjamin Xian, Akshayan Sriananthan, Skylar Hom and James Ancheta. We started with one question: can a cookie be good for you and still taste like a treat? These recipes are our answer.</p><ul class='ab-team'>${[['Benjamin Xian','Founder &amp; designer'],['Akshayan Sriananthan','Founder &amp; facilitator'],['Skylar Hom','Founder &amp; marketing'],['James Ancheta','Founder &amp; researcher']].map((m,n)=>`<li class='ab-fu' style='--d:${(.1+n*.07).toFixed(2)}s'><span class='ab-av' aria-hidden='true'>${m[0].split(' ').map(w=>w[0]).join('')}</span><b>${m[0]}</b><small>${m[1]}</small></li>`).join('')}</ul></div></section>
 <section class='ab-cta'><h2 class='ab-fu'>Ready to bake?</h2><button type='button' class='ab-go ab-fu' style='--d:.08s'>Browse the recipes</button></section>${foot(-1)}`;
+function initAbout(a){
+ const body=$('abody');
+ body.innerHTML=aboutHTML();
+ const sections=[...body.querySelectorAll('.ab-hero,.ab-sec')];
+ const story=document.createElement('div');
+ story.className='ab-story';
+ story.innerHTML='<nav class="ab-index" aria-label="About sections"><div class="ab-stops"></div></nav>';
+ body.prepend(story);
+ story.append(...sections);
+ const header=a.querySelector('.dtop');
+ const stops=sections.map((section,i)=>{
+  const name=section.querySelector('h3')?.textContent||'About us';
+  const button=document.createElement('button');
+  button.className='ab-stop';
+  button.type='button';
+  button.setAttribute('aria-label',name);
+  button.append(document.createElement('span'));
+  button.firstChild.textContent=name;
+  button.onclick=()=>{
+   a.scrollTo({top:i?section.offsetTop+story.offsetTop-header.offsetHeight:0,
+    behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+   sync();
+  };
+  story.querySelector('.ab-stops').append(button);
+  return button;
+ });
+ let current=-1;
+ function sync(){
+  if(!aOpen)return;
+  const line=a.scrollTop+Math.max(header.offsetHeight+1,a.clientHeight*.35)-story.offsetTop;
+  let index=0;
+  while(index+1<sections.length && sections[index+1].offsetTop<=line)index++;
+  if(index===current)return;
+  stops[current]?.removeAttribute('aria-current');
+  stops[index].setAttribute('aria-current','location');
+  current=index;
+ }
+ a.addEventListener('scroll',sync,{passive:true});
+ window.addEventListener('resize',sync);
+ sync();
+}
 function aReveal(a){if(AIO)AIO.disconnect();const els=a.querySelectorAll('.ab-fu:not(.in)');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
  AIO=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');AIO.unobserve(en.target)}}),{root:a,rootMargin:'0px 0px 4% 0px'});setTimeout(()=>els.forEach(e=>AIO.observe(e)),250)}
 document.addEventListener('click',e=>{if(e.target.closest('.ab-go'))location.hash=''});
@@ -1175,7 +1248,7 @@ function route(){
  if(location.hash==='#pumpkin-spice')history.replaceState(null,'','#glazed-apple-fritters');
  if(location.hash==='#almond-butter')history.replaceState(null,'','#brown-butter-banana-bread');
  const h=location.hash.slice(1),i=C.findIndex(c=>sl(c.n)===h),wasD=dOpen,wasA=aOpen;if(CK>-1&&i!==dOpen)ckClose(true);if(i>-1){if(i!==dOpen)openD(i)}else if(dOpen>-1){dOpen=-1;wake();$('detail').classList.remove('open');$('detail').setAttribute('aria-hidden','true');lock(false)}
- const ab=h==='about';if(ab!==aOpen){aOpen=ab;const a=$('about');a.classList.toggle('open',ab);a.setAttribute('aria-hidden',String(!ab));if(ab){if(!$('abody').firstChild)$('abody').innerHTML=aboutHTML();a.scrollTop=0;aReveal(a)}else wake()}
+ const ab=h==='about';if(ab!==aOpen){aOpen=ab;const a=$('about');a.classList.toggle('open',ab);a.setAttribute('aria-hidden',String(!ab));if(ab){if(!$('abody').firstChild)initAbout(a);a.scrollTop=0;aReveal(a)}else wake()}
  lock(aOpen||dOpen>-1);if(TMS.length)tmDraw();
  BT=dOpen>-1?`${C[dOpen].n} · Crumb & Co.`:aOpen?'About · Crumb & Co.':BASE_T;if(!TMS.length)document.title=BT;
  const fo=e=>{if(e)e.focus({preventScroll:true})};
