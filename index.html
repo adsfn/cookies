@@ -392,12 +392,26 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
   .corner{position:static;text-align:center;margin:-8px 0 calc(12px + env(safe-area-inset-bottom,0px));font-size:.75rem}
 }
 .hr{display:flex;align-items:center;gap:clamp(16px,3vw,28px)}
-.hl{color:var(--ink);text-decoration:none;font-size:.95rem;font-weight:600;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 2px no-repeat;transition:background-size .3s ease;-webkit-tap-highlight-color:transparent}
+header{position:relative;z-index:5}
+.site-menu{position:relative}
+.site-menu summary{list-style:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;cursor:pointer;transition:background .2s,color .2s}
+.site-menu summary::-webkit-details-marker{display:none}
+.site-menu[open] summary{background:var(--ink);color:var(--bg)}
+.site-menu[open] path{d:path("M5 5L19 19M19 5L5 19")}
+.site-menu nav{position:absolute;right:0;top:calc(100% + 8px);width:11rem;padding:6px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+.site-menu a{display:flex;align-items:center;padding:0 16px;min-height:46px;border-radius:14px;font-weight:600;color:inherit;text-decoration:none}
+.site-menu :focus-visible,.recipe-list a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(hover:hover){
-  .hl:hover{background-size:100% 2px}
+  .site-menu:not([open]) summary:hover,.site-menu a:hover{background:var(--line)}
+  .recipe-list a:hover b{color:var(--acc)}
 }
-.hl:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
-#about .dtop{background:var(--bg)}
+.recipe-list{max-width:900px;margin:clamp(16px,5vh,60px) auto;padding:0 clamp(20px,5vw,48px) 48px}
+.recipe-list h2{font:700 clamp(3rem,8vw,6rem)/1 Fraunces,Georgia,serif;margin:0 0 32px;outline:none}
+.recipe-list a{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding:clamp(16px,3vh,28px) 0;text-decoration:none;color:inherit}
+.recipe-list b{flex:1;font:700 clamp(1.2rem,3vw,2rem)/1.15 Fraunces,Georgia,serif}
+.recipe-list small{color:var(--muted);font-size:.9rem}
+.recipe-list svg{flex:none;color:var(--muted)}
+#recipes .dtop,#about .dtop{background:var(--bg)}
 .ab-story{--rail:clamp(44px,6vw,88px);--step:clamp(50px,9.25svh,88px);position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
 .ab-story>*{grid-area:1/1}
 /* Keep the full stack inside the story when sticky positioning reaches the last section. */
@@ -469,7 +483,6 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .detail:focus{outline:none}
 @media(max-width:699px){
   .ab-sec{grid-template-columns:minmax(0,1fr)}
-  .hl{font-size:.85rem}
   .ab-grid{grid-template-columns:minmax(0,1fr)}
   .ab-card{min-height:0}
   .ab-card b{padding-top:18px}
@@ -648,7 +661,6 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
   .nav .seer{padding:0 16px}
 }
 .rm li::before{color:color-mix(in srgb,var(--dacc) 50%,var(--ink))!important;filter:none!important}
-.hl{padding:14px 6px;margin:-2px -2px}
 .ft ul{list-style:none;gap:0}
 .ft li a,.ft-brand p a{display:inline-block;padding:12px 0 12px;background-position:0 calc(100% - 9px)}
 .sc{padding:3px}
@@ -741,7 +753,11 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cmark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="var(--badge,#2b140a)"/><path d="M31.809 -9.269Q31.809 -7.429 30.8545 -5.6235Q29.9 -3.818 28.106 -2.3345000000000002Q26.312 -0.851 23.782 0.034499999999999975Q21.252 0.9199999999999999 18.101 0.9199999999999999Q12.949 0.9199999999999999 9.2 -1.2305Q5.451 -3.381 3.404 -7.1875Q1.357 -10.994 1.357 -15.939Q1.357 -19.642 2.576 -22.77Q3.795 -25.898 5.9915 -28.221Q8.188 -30.544 11.1205 -31.832Q14.052999999999999 -33.12 17.457 -33.12Q19.596 -33.12 20.93 -32.751999999999995Q22.264 -32.384 23.069 -31.993000000000002Q23.874 -31.602 24.426 -31.602Q25.093 -31.602 25.53 -31.97Q25.967 -32.338 26.4155 -32.683Q26.864 -33.028 27.554 -33.028Q28.105999999999998 -33.028 28.473999999999997 -32.66Q28.842 -32.292 29.095 -31.441L31.464 -23.253Q31.671 -22.54 31.2915 -21.988Q30.912 -21.436 30.221999999999998 -21.252Q29.463 -21.091 28.8305 -21.367Q28.198 -21.643 27.852999999999998 -22.448Q26.68 -25.230999999999998 25.2655 -26.772Q23.851 -28.313 22.3215 -28.933999999999997Q20.791999999999998 -29.555 19.205 -29.555Q17.526 -29.555 16.2035 -28.75Q14.881 -27.945 13.961 -26.4155Q13.041 -24.886 12.5465 -22.735500000000002Q12.052 -20.585 12.052 -17.871Q12.052 -13.455 13.225 -10.511Q14.398 -7.567 16.491 -6.095000000000001Q18.584 -4.623 21.320999999999998 -4.623Q23.713 -4.623 25.7255 -5.8765Q27.738 -7.13 29.026 -9.545Q29.416999999999998 -10.281 29.865499999999997 -10.499500000000001Q30.314 -10.718 30.843 -10.626Q31.372 -10.534 31.5905 -10.1775Q31.809 -9.821 31.809 -9.269Z" fill="#fbf3e6" transform="translate(15.43 48)"/><path d="M9.233 0.343Q10.633000000000001 0.343 11.627 -0.168Q12.621 -0.679 13.146 -1.6415000000000002Q13.671000000000001 -2.604 13.671000000000001 -3.948Q13.671000000000001 -5.39 13.1145 -6.695499999999999Q12.558 -8.001 11.508000000000001 -9.016Q10.535 -9.947000000000001 9.1595 -10.472000000000001Q7.784 -10.997 6.258 -10.997Q4.41 -10.997 3.1500000000000004 -10.4825Q1.8900000000000001 -9.968 1.246 -9.0475Q0.602 -8.127 0.602 -6.888Q0.602 -6.118 0.966 -5.628Q1.33 -5.138 1.988 -5.138Q2.548 -5.138 2.9085 -5.4775Q3.269 -5.817 3.269 -6.363Q3.269 -6.692 3.199 -6.9335Q3.129 -7.175 3.0380000000000003 -7.3885000000000005Q2.947 -7.602 2.877 -7.822500000000001Q2.807 -8.043000000000001 2.807 -8.323Q2.807 -8.862 3.1465 -9.2995Q3.486 -9.737 4.2315000000000005 -9.989Q4.977 -10.241 6.202 -10.241Q7.588 -10.241 8.813 -9.7545Q10.038 -9.268 10.892 -8.428Q11.837 -7.497 12.312999999999999 -6.314Q12.789 -5.131 12.789 -3.962Q12.789 -2.926 12.4915 -2.254Q12.194 -1.582 11.6865 -1.26Q11.179 -0.9380000000000001 10.563 -0.9380000000000001Q10.108 -0.9380000000000001 9.726500000000001 -1.1515Q9.345 -1.365 8.911000000000001 -1.8795000000000002Q8.477 -2.394 7.882000000000001 -3.29Q7.371 -4.032 7.056000000000001 -4.6515Q6.7410000000000005 -5.271 6.5905000000000005 -5.838Q6.44 -6.405 6.44 -7.0Q6.44 -7.567 6.6080000000000005 -7.924Q6.776 -8.281 7.021 -8.281Q7.2170000000000005 -8.281 7.3185 -7.9345Q7.42 -7.588 7.42 -7.042Q7.42 -6.426 7.287 -5.9675Q7.154 -5.509 6.93 -5.257Q6.706 -5.005 6.426 -5.005L6.538 -4.571Q7.525 -4.571 8.246 -4.8475Q8.967 -5.124 9.3625 -5.628Q9.758000000000001 -6.132000000000001 9.758000000000001 -6.811Q9.758000000000001 -7.441 9.429 -7.9239999999999995Q9.1 -8.407 8.512 -8.6835Q7.924 -8.96 7.154 -8.96Q6.16 -8.96 5.4565 -8.543500000000002Q4.753 -8.127 4.378500000000001 -7.42Q4.0040000000000004 -6.713 4.0040000000000004 -5.831Q4.0040000000000004 -5.096 4.1755 -4.4030000000000005Q4.347 -3.71 4.683 -3.0135Q5.019 -2.317 5.523 -1.568Q5.95 -0.91 6.482 -0.48650000000000004Q7.014 -0.063 7.693 0.14Q8.372 0.343 9.233 0.343ZM8.638 -1.7710000000000001 8.855 -1.316Q10.36 -1.799 11.046 -2.604Q11.732000000000001 -3.4090000000000003 11.732000000000001 -4.3260000000000005Q11.732000000000001 -4.9910000000000005 11.448500000000001 -5.369Q11.165000000000001 -5.747 10.64 -5.747Q10.129 -5.747 9.8035 -5.3759999999999994Q9.478 -5.005 9.478 -4.494Q9.478 -4.263 9.533999999999999 -4.088Q9.59 -3.9130000000000003 9.646 -3.7065Q9.702 -3.5 9.702 -3.206Q9.702 -2.961 9.586500000000001 -2.7055Q9.471 -2.45 9.2365 -2.2085Q9.002 -1.967 8.638 -1.7710000000000001ZM4.48 -4.319V-4.872Q3.22 -4.872 2.317 -4.543Q1.414 -4.214 0.9309999999999999 -3.6155Q0.448 -3.017 0.448 -2.226Q0.448 -1.043 1.218 -0.4235Q1.988 0.196 3.416 0.196Q4.144 0.196 4.6899999999999995 0.0665Q5.236 -0.063 5.6175 -0.2975Q5.9990000000000006 -0.532 6.237 -0.847L5.8660000000000005 -1.421Q5.649 -1.19 5.4215 -1.085Q5.194 -0.98 4.886 -0.98Q4.305 -0.98 3.955 -1.463Q3.605 -1.946 3.605 -2.702Q3.605 -3.185 3.7135 -3.5490000000000004Q3.822 -3.9130000000000003 4.0215 -4.116Q4.221 -4.319 4.48 -4.319Z" fill="#e8b36a" transform="translate(32.66 38.5)"/></symbol></svg>
 <div class="curtain" id="curtain"><span><svg class="mark cm" aria-hidden="true" focusable="false"><use href="#cmark"/></svg><span class="bt">Crumb &amp; Co.</span><span class="load-meter" role="progressbar" aria-label="Loading recipes" aria-valuenow="0"><i class="load-track"></i><output id="loadPct" aria-hidden="true">0%</output></span></span></div>
-<header class="rv" style="--d:.5s"><a class="brand home" href="./" aria-label="Crumb &amp; Co. home">Crumb &amp; Co.</a><div class="hr"><a class="hl" href="#about">About</a><div class="count" id="count">01 / 06</div></div></header>
+<header class="rv" style="--d:.5s"><a class="brand home" href="./" aria-label="Crumb &amp; Co. home">Crumb &amp; Co.</a><div class="hr"><div class="count" id="count">01 / 06</div>
+  <details class="site-menu" id="siteMenu">
+    <summary aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></summary>
+    <nav aria-label="Main"><a href="#recipes">Recipes</a><a href="#about">About Us</a></nav>
+  </details></div></header>
 <main id="main">
 <div class="stage" id="stage" tabindex="0" role="listbox" aria-label="Recipes. Drag, or use the arrow keys.">
   <div class="glow" id="glow"></div>
@@ -756,6 +772,10 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
 </main>
 <p class="corner rv" style="--d:.2s">© 2026 Crumb &amp; Co.</p>
 <div class='detail' id='detail' role='dialog' aria-modal='true' aria-labelledby='dT' aria-hidden='true'><div class='dtop'><button id='dback' aria-label='Back to all recipes'><svg class='ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M11 6l-6 6 6 6'/></svg></button><a class='brand home' href='./' aria-label='Crumb &amp; Co. home'>Crumb &amp; Co.</a></div><button type='button' class='rp' id='jr'>Jump to recipe <svg class='ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5v14M6 13l6 6 6-6'/></svg></button><div id='dbody'></div></div>
+<div class="detail" id="recipes" role="dialog" aria-labelledby="listTitle" aria-hidden="true">
+  <div class='dtop'><button id='listBack' aria-label='Back to home'><svg class='ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M11 6l-6 6 6 6'/></svg></button><a class='brand home' href='./' aria-label='Crumb &amp; Co. home'>Crumb &amp; Co.</a></div>
+  <div class="recipe-list"><h2 id="listTitle" tabindex="-1">Recipes</h2><nav id="recipeLinks" aria-label="All recipes"></nav></div>
+</div>
 <div class='detail' id='about' aria-hidden='true' role='dialog' aria-label='About Crumb &amp; Co.'><div class='dtop'><button id='aback' aria-label='Back to all recipes'><svg class='ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M11 6l-6 6 6 6'/></svg></button><a class='brand home' href='./' aria-label='Crumb &amp; Co. home'>Crumb &amp; Co.</a></div><div id='abody'></div></div>
 <div class='ck' id='cook' role='dialog' aria-modal='true' aria-labelledby='ckT' hidden><div class='ck-top'><button type='button' class='ck-x' id='ckX'>Exit</button><div class='ck-ttl'><b id='ckT'></b><small id='ckS'></small></div><span class='ck-wake' id='ckW' hidden>Screen stays on</span></div><div class='ck-bar' id='ckBar' aria-hidden='true'></div><div class='ck-body' id='ckB'></div><div class='ck-nav'><button type='button' class='ck-p' id='ckP'>Back</button><button type='button' class='ck-nx' id='ckN'>Next step</button></div></div><div class='tmd' id='tmd' role='region' aria-label='Kitchen timers'></div><div class='lderr' id='lderr' role='status' hidden><span>The 3D models didn’t load.</span><button type='button' id='lderrB'>Reload</button></div><p class='vh' id='tmL' aria-live='polite'></p>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'></script>
@@ -975,7 +995,7 @@ function updTip(){
 }
 function loop(){
   DT=clk(WC);requestAnimationFrame(loop);
-  if(dOpen>-1||aOpen){NEED=2;if(tipH!==-1){tipH=-1;hov=-1;$("tip").classList.remove("on")}return}
+  if(dOpen>-1||aOpen||listOpen){NEED=2;if(tipH!==-1){tipH=-1;hov=-1;$("tip").classList.remove("on")}return}
   {const now=performance.now(),tg=RM||drag?0:(now-LA<IDLE_MS?1:0);IA+=(tg-IA)*ease(tg>IA?.05:.02,DT);if(Math.abs(tg-IA)<.002)IA=tg;TT=now/1000}
   if(!drag){
     if(Math.abs(vel)>.012){pos+=vel*DT;vel*=Math.pow(Math.abs(vel)>.08?.985:.96,DT);target=null;sv=vel*60}
@@ -1078,7 +1098,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ft-up');if(!b)r
  /* jump most of the way instantly, then glide the last stretch, so long pages don't take ages */
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){pg.scrollTop=0;return}pg.scrollTop=Math.min(pg.scrollTop,innerHeight*1.2);requestAnimationFrame(()=>pg.scrollTo({top:0,behavior:'smooth'}))});
 /* about page */
-let aOpen=false,AIO=null;
+let listOpen=false,aOpen=false,AIO=null;
 const aboutHTML=()=>`<section class='ab-hero'><p class='ab-eye'>About Crumb &amp; Co.</p><h2 class='ab-h' tabindex='-1' aria-label='Healthy baking should feel like a treat.'>${['Healthy baking','should feel like','<em>a treat.</em>'].map((l,n)=>`<span class='ln' aria-hidden='true'><span style='--i:${n}'>${l}</span></span>`).join('')}</h2><p class='ab-sub'>Good-for-you cookies you can bake at home, with ingredients you already know.</p></section>
 <section class='ab-sec'><h3>Our goal</h3><div class='ab-body'><p class='ab-lead ab-fu'>To make healthy cookies that still taste good.</p><p class='ab-fu' style='--d:.08s'>Diabetes is becoming more common in America, and a diet heavy in refined sugar is part of that story. We want to help people eat a little better without giving up the foods they love, starting with one of the most loved treats there is.</p><p class='ab-fu' style='--d:.14s'>Crumb &amp; Co. is a collection of better-for-you cookie recipes you can make in your own kitchen. They lean on whole grains, nuts, fruit and less refined sugar, with accessible ingredients and clear, step-by-step instructions. Healthy baking should feel exciting, not like a compromise.</p><p class='ab-note ab-fu' style='--d:.2s'>Our recipes are for everyday healthier baking, not medical advice. Dates, maple syrup and coconut sugar are still sugars, so if you are managing diabetes, check with your doctor or a dietitian about what fits your plan.</p></div></section>
 <section class='ab-sec'><h3>How we bake</h3><div class='ab-grid'>${[['Real ingredients','Oats, nuts, seeds, fruit and dark chocolate do the heavy lifting.'],['Less refined sugar','Dates, bananas, maple syrup and coconut sugar bring the sweetness.'],['Something for everyone','Vegan, gluten-free and nut-free options, with swaps on every recipe.'],['Honest numbers','Approximate nutrition for every cookie, so you know what you are eating.']].map((a,n)=>`<div class='ab-card ab-fu' style='--d:${(n*.07).toFixed(2)}s'><span>${String(n+1).padStart(2,'0')}</span><b>${a[0]}</b><p>${a[1]}</p></div>`).join('')}</div></section>
@@ -1439,7 +1459,17 @@ function cardCookies(de){oCards.forEach(o=>disp(o.t));oCards=[];if(!R)return;de.
  }
 const amp=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes('&')&&n.parentElement&&!n.parentElement.closest('.amp,script,style,textarea')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split('&').forEach((p,i)=>{if(i){const s=document.createElement('span');s.className='amp';s.textContent='&';f.appendChild(s)}if(p)f.appendChild(document.createTextNode(p))});n.replaceWith(f)})};
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)amp(n);else if(n.nodeType===3&&n.parentElement)amp(n.parentElement)}))).observe(document.body,{childList:true,subtree:true});amp(document.body);
+const menu=$('siteMenu'),menuToggle=menu.querySelector('summary');
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false});
+document.addEventListener('focusin',e=>{if(!menu.contains(e.target))menu.open=false});
+menu.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&menu.open){menu.open=false;menuToggle.focus()}
+});
+$('recipeLinks').innerHTML=C.map((c,i)=>`<a href="#${sl(c.n)}"><b>${c.n}</b><small>${D[i].r.tot}</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`).join('');
+$('listBack').onclick=()=>{location.hash=''};
+let fromList=false;
 function route(){
+ menu.open=false;
  if(location.hash==='#oat-date')history.replaceState(null,'','#chocolate-chip-cookies');
  if(location.hash==='#blueberry-walnut')history.replaceState(null,'','#high-protein-cinnamon-bites');
  if(location.hash==='#coconut-lime')history.replaceState(null,'','#peanut-butter-sandwiches');
@@ -1448,13 +1478,23 @@ function route(){
  if(location.hash==='#almond-butter')history.replaceState(null,'','#brown-butter-banana-bread');
  const h=location.hash.slice(1),i=C.findIndex(c=>sl(c.n)===h),wasD=dOpen,wasA=aOpen;if(CK>-1&&i!==dOpen)ckClose(true);if(i>-1){if(i!==dOpen)openD(i)}else if(dOpen>-1){dOpen=-1;wake();$('detail').classList.remove('open');$('detail').setAttribute('aria-hidden','true');lock(false)}
  const ab=h==='about';if(ab!==aOpen){aOpen=ab;const a=$('about');a.classList.toggle('open',ab);a.setAttribute('aria-hidden',String(!ab));if(ab){if(!$('abody').firstChild)initAbout(a);a.scrollTop=0;aReveal(a)}else wake()}
- lock(aOpen||dOpen>-1);if(TMS.length)tmDraw();
- BT=dOpen>-1?`${C[dOpen].n} · Crumb & Co.`:aOpen?'About · Crumb & Co.':BASE_T;if(!TMS.length)document.title=BT;
+ const wasList=listOpen;
+ listOpen=h==='recipes';
+ if(wasList!==listOpen){
+  $('recipes').classList.toggle('open',listOpen);
+  $('recipes').setAttribute('aria-hidden',String(!listOpen));
+  if(listOpen&&wasD<0)$('recipes').scrollTop=0;
+  if(!listOpen)wake();
+ }
+ if(wasD<0)fromList=wasList&&dOpen>-1;
+ lock(aOpen||listOpen||dOpen>-1);if(TMS.length)tmDraw();
+ BT=dOpen>-1?`${C[dOpen].n} · Crumb & Co.`:listOpen?'Recipes · Crumb & Co.':aOpen?'About · Crumb & Co.':BASE_T;if(!TMS.length)document.title=BT;
  const fo=e=>{if(e)e.focus({preventScroll:true})};
  if(dOpen>-1&&dOpen!==wasD)fo($('dT'));else if(aOpen&&!wasA)fo($('abody').querySelector('h2'));
- else if(dOpen<0&&!aOpen){if(wasD>-1)fo($('stage'));else if(wasA)fo(document.querySelector('.hl'))}}
-addEventListener('hashchange',route);$('detail').addEventListener('scroll',()=>{const d=$('detail');pT=Math.min(1,d.scrollTop/(innerHeight*.55));pAnim();if(!DHH){const h=d.querySelector('.dh');DHH=h?h.offsetHeight:0}DSCR=1;pS=DHH?Math.min(1,Math.max(0,d.scrollTop/(DHH-innerHeight))):0;if(!R)scene(pS);const sT=d.scrollTop,rc=$('recipe'),inR=rc&&sT+innerHeight*.4>rc.offsetTop&&sT<rc.offsetTop+rc.offsetHeight;d.classList.toggle('hd',sT>lastS&&sT>120&&!inR);d.classList.toggle('past',pS>=1);lastS=sT},{passive:true});$('dback').onclick=()=>{location.hash=''};$('aback').onclick=()=>{location.hash=''};addEventListener('keydown',e=>{if(e.key==='Escape'&&(dOpen>-1||aOpen)){if(dOpen>-1&&!$('nuTip').hidden)hideNutritionInfo();else location.hash=''}});route();
-document.querySelectorAll('a.home').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(dOpen>-1||aOpen){history.pushState('',document.title,location.pathname+location.search);route()}go(0)}));
+ else if(listOpen)fo(wasD>-1?$('recipeLinks').children[wasD]:$('listTitle'));
+ else if(dOpen<0&&!aOpen){if(wasD>-1)fo($('stage'));else if(wasA||wasList)fo(menuToggle)}}
+addEventListener('hashchange',route);$('detail').addEventListener('scroll',()=>{const d=$('detail');pT=Math.min(1,d.scrollTop/(innerHeight*.55));pAnim();if(!DHH){const h=d.querySelector('.dh');DHH=h?h.offsetHeight:0}DSCR=1;pS=DHH?Math.min(1,Math.max(0,d.scrollTop/(DHH-innerHeight))):0;if(!R)scene(pS);const sT=d.scrollTop,rc=$('recipe'),inR=rc&&sT+innerHeight*.4>rc.offsetTop&&sT<rc.offsetTop+rc.offsetHeight;d.classList.toggle('hd',sT>lastS&&sT>120&&!inR);d.classList.toggle('past',pS>=1);lastS=sT},{passive:true});$('dback').onclick=()=>{location.hash=fromList?'recipes':''};$('aback').onclick=()=>{location.hash=''};addEventListener('keydown',e=>{if(e.key==='Escape'&&(dOpen>-1||aOpen||listOpen)){if(dOpen>-1&&!$('nuTip').hidden)hideNutritionInfo();else location.hash=dOpen>-1&&fromList?'recipes':''}});route();
+document.querySelectorAll('a.home').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(dOpen>-1||aOpen||listOpen){history.pushState('',document.title,location.pathname+location.search);route()}go(0)}));
 addEventListener("resize",size);size();if(window.ResizeObserver)new ResizeObserver(size).observe(st);if(document.fonts)document.fonts.ready.then(size);/* a failed first frame must never block the intro curtain below */try{loop()}catch(e){console.error(e)}{const h=document.querySelector(".hint"),cm=matchMedia("(pointer:coarse)"),st0=$("stage");let kb=false;
  const say=()=>{const t=kb?"← → to browse · Enter to open":cm.matches?"Swipe · tap to open":"Drag or scroll · click to open";if(h.textContent!==t)h.textContent=t};
  st0.addEventListener("focus",()=>{kb=st0.matches(":focus-visible");say()});st0.addEventListener("blur",()=>{kb=false;say()});
