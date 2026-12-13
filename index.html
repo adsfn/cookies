@@ -923,7 +923,8 @@ function size(){const stg=$("stage"),h=stg.clientHeight,br=stg.getBoundingClient
   if(tipH!==-1)TW=$("tip").offsetWidth;
   const s0=Math.min(Math.max(SW*.3,Math.min(240,SW*.62)),h*.54);
   const iw=Math.max(1,Math.min(Math.max(SW*.36,Math.min(270,SW*.64)),560,(h-16)/1.4));
-  sp=Math.max(s0,iw*1.12);
+  // Widen the gaps while keeping a glimpse of the next recipe on narrow screens.
+  sp=Math.max(s0,Math.min(iw*1.32,SW*.46+iw*.46));
   items.forEach(e=>e.style.setProperty("--w",iw+"px"));
   GLW.style.top=(h/2)+"px";IW=iw;
   if(R){const sw=SW;R.setSize(sw,h,false);CAM.left=-sw/2;CAM.right=sw/2;CAM.top=h/2;CAM.bottom=-h/2;CAM.updateProjectionMatrix();if(BL){BL.width=Math.max(1,R.domElement.width>>1);BL.height=Math.max(1,R.domElement.height>>1);R.domElement.style.setProperty('--r0',(iw*.75)+'px');R.domElement.style.setProperty('--r1',(iw*1.5)+'px')}}
