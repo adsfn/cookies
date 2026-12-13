@@ -27,6 +27,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=DM+Sans:wght@400;600&display=swap">
@@ -835,20 +837,22 @@ C.forEach((k,i)=>{
   ch.position.set(cx,.175+.025*Math.sin(cx*9+ph)*Math.cos(cz*8+ph2),cz);ch.scale.y=.6;ch.rotation.set(r()*3,r()*3,r()*3);m.add(ch)}
  const t=new T3.Group(),o=new T3.Group();t.rotation.x=.8;t.add(m);o.add(t);SC.add(o);M.push({o,m,mat,s:i*1.7,h:0})});
 }catch(e){R=null;$('stage').classList.remove('gl')}}
-// Each recipe has an equal share. Reserve the final part for decoding and scene setup.
+// The intro tracks only models in the first view. Other recipes load at low priority.
+let initialModels=[];
 const meter=document.querySelector('.load-meter'),loads=Array(n).fill(0);
 let loading=true,stallTimer,pageReady=false;
 function updateLoad(i,fraction){
- if(!loading)return;
+ if(!loading||(i!==undefined&&!initialModels.includes(i)))return;
  if(i!==undefined)loads[i]=Math.max(loads[i],fraction);
- const pct=Math.floor(loads.reduce((sum,v)=>sum+v,0)/n*95)+(pageReady?5:0);
+ const progress=initialModels.length?initialModels.reduce((sum,j)=>sum+loads[j],0)/initialModels.length:1;
+ const pct=Math.floor(progress*95)+(pageReady?5:0);
  if(meter.getAttribute('aria-valuenow')!==String(pct)){
   meter.style.setProperty('--loaded',pct/100);
   meter.setAttribute('aria-valuenow',pct);
   $('loadPct').textContent=pct+'%';
  }
  clearTimeout(stallTimer);
- if(pageReady&&loads.every(v=>v===1))finishIntro();
+ if(pageReady&&initialModels.every(j=>loads[j]===1))finishIntro();
  else stallTimer=setTimeout(()=>ldFail(new Error('Loading stalled')),30000);
 }
 function finishIntro(){
@@ -872,11 +876,12 @@ function ldFail(e){
  finishIntro();
 }
 document.addEventListener('click',e=>{if(e.target.closest('#lderrB'))location.reload()});
-if(R&&THREE.GLTFLoader){try{
+function startModels(){
+ if(!R||!THREE.GLTFLoader){finishIntro();return}
 // The CDN can omit Content-Length or report compressed bytes. The GLB header
 // gives the size of the decoded stream in bytes, even on a compressed response.
 async function fetchModel(i,url){
- const response=await fetch(url);
+ const response=await fetch(url,{cache:'force-cache',priority:initialModels.includes(i)?'high':'low'});
  if(!response.ok)throw new Error(url+' returned '+response.status);
  if(!response.body?.getReader)return response.arrayBuffer();
  const reader=response.body.getReader(),header=new Uint8Array(12);
@@ -928,26 +933,34 @@ function loadPastry(i,url){
  cookie.m.add(scene);
  cookie.mats=materials;
  wake();
- if(window.dRefresh)dRefresh();
+ if(i===dOpen)dRefresh();
+ // A quick scroll can reveal a preview before its background download finishes.
+ const preview=oCards.find(o=>o.index===i&&o.a.isConnected);
+ if(preview&&dOpen>=0)drawPreview(preview);
  updateLoad(i,1);
-},ldFail)).catch(ldFail);
+},failed)).catch(failed);
+ function failed(error){
+  if(loading&&initialModels.includes(i))ldFail(error);
+  else{console.error(error);$('lderr').hidden=false}
+ }
 }
-loadPastry(0,'assets/chocolate-chip-cookies.glb');
-loadPastry(1,'assets/banana-bread.glb');
-loadPastry(2,'assets/sweet-potato-brownies.glb');
-loadPastry(3,'assets/apple-fritters.glb');
-loadPastry(4,'assets/peanut-butter-sandwiches.glb');
-loadPastry(5,'assets/cinnamon-bites.glb');
-
+// SHA-256 prefixes version the browser cache. Update when replacing a GLB.
+const files=[
+ 'chocolate-chip-cookies.glb?v=d82482bf2c','banana-bread.glb?v=4a0a99897f',
+ 'sweet-potato-brownies.glb?v=c6c4884d43','apple-fritters.glb?v=d185ef14e3',
+ 'peanut-butter-sandwiches.glb?v=53e2907346','cinnamon-bites.glb?v=0b418188cd'
+];
 R.outputEncoding=THREE.sRGBEncoding;
-}catch(e){ldFail(e)}}else finishIntro();
+initialModels=dOpen>=0?[dOpen]:aOpen||listOpen?[]:[0,1,n-1];
+for(const i of new Set([...initialModels,...files.keys()]))loadPastry(i,'assets/'+files[i]);
+}
 const wrap=d=>((d+n/2)%n+n)%n-n/2;
 const clk=o=>{const t=performance.now(),d=o.t?Math.min(4,(t-o.t)/16.667):1;o.t=t;return d},ease=(k,d)=>1-Math.pow(1-k,d);let DT=1,sv=0;const WC={};
 /* cached layout + 'only redraw when something changed' bookkeeping */
-let SW=1,SH=1,SL=0,STP=0,NEED=2,NEEDD=2,DSCR=1,DHH=0,SCN=null,TW=0,tipH=-2;const LS={p:NaN,px:NaN,py:NaN,mx:NaN,my:NaN},DL={p:NaN,tx:NaN,ty:NaN,mx:NaN,my:NaN},RM=matchMedia('(prefers-reduced-motion:reduce)').matches,GLW=$('glow'),wake=()=>{NEED=2};
+let SW=1,SH=1,SL=0,STP=0,NEED=2,NEEDD=2,DSCR=1,DHH=0,SCN=null,TW=0,tipHeight=0,tipH=-2;const LS={p:NaN,px:NaN,py:NaN,mx:NaN,my:NaN},DL={p:NaN,tx:NaN,ty:NaN,mx:NaN,my:NaN},RM=matchMedia('(prefers-reduced-motion:reduce)').matches,GLW=$('glow'),wake=()=>{NEED=2;queueWheel()};
 const disp=o=>o.traverse(x=>{if(x.isMesh&&x.material)x.material.dispose()});
 function size(){const stg=$("stage"),h=stg.clientHeight,br=stg.getBoundingClientRect();SW=stg.clientWidth;SH=h;SL=br.left;STP=br.top;wake();NEEDD=2;DHH=0;
-  if(tipH!==-1)TW=$("tip").offsetWidth;
+  if(tipH>=0){TW=$("tip").offsetWidth;tipHeight=$("tip").offsetHeight}
   const s0=Math.min(Math.max(SW*.3,Math.min(240,SW*.62)),h*.54);
   const iw=Math.max(1,Math.min(Math.max(SW*.36,Math.min(270,SW*.64)),560,(h-16)/1.4));
   // Widen the gaps while keeping a glimpse of the next recipe on narrow screens.
@@ -958,8 +971,10 @@ function size(){const stg=$("stage"),h=stg.clientHeight,br=stg.getBoundingClient
   GLW.style.width=(iw*1.4)+"px"}
 /* idle motion: the front cookie floats (desktop) / spins (phones) for a while after the last interaction,
    then eases to a stop so the page stops redrawing and saves battery. Any touch, click, key or scroll wakes it. */
+let wheelFrame=0;
+function queueWheel(){if(!wheelFrame&&dOpen<0&&!aOpen&&!listOpen)wheelFrame=requestAnimationFrame(loop)}
 let LA=performance.now(),IA=RM?0:1,TT=0;const IDLE_MS=CO?10000:20000;
-['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,()=>{LA=performance.now()},{passive:true}));
+['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,()=>{LA=performance.now();queueWheel()},{passive:true}));
 function render(){
   items.forEach((e,i)=>{const d=wrap(i-pos),ad=Math.abs(d);
     const ie=Math.min(1,Math.max(0,((performance.now()-T0)/1000-ad*.12)/1.2)),ee=1-Math.pow(1-ie,4),ax=d*sp,ay=(i%2?12:-12)*Math.min(ad,1),T=11*Math.PI/180,x=ax*Math.cos(T)-ay*Math.sin(T),y=ax*Math.sin(T)+ay*Math.cos(T)+(1-ee)*(SH*.45),rot=11+d*3+(i%2?5:-5)*Math.min(ad,1)+(1-ee)*(d<0?-20:20),sc=Math.max(.5,1.2-ad*.25)*(.75+.25*ee);
@@ -979,13 +994,14 @@ function show(a){const k=C[a];$("stage").setAttribute("aria-activedescendant","o
     captions.classList.remove("out")
   },120);
   GLW.style.background=k.a;$("count").textContent=String(a+1).padStart(2,"0")+" / "+String(n).padStart(2,"0")}
-function go(i){vel=0;target=pos+wrap(i-pos)}
+function go(i){wake();vel=0;target=pos+wrap(i-pos)}
 function step(s){go(Math.round(target??pos)+s)}
 let HOV=-1,RC=null;
 function par(test){const on=MX>-1e3&&dOpen<0,cl=v=>Math.max(-1,Math.min(1,v));
  if(!RM){const tx=on?cl((MX/SW-.5)*2):0,ty=on?cl((MY/SH-.5)*2):0;PX+=(tx-PX)*ease(.06,DT);PY+=(ty-PY)*ease(.06,DT);if(Math.abs(tx-PX)<1e-4)PX=tx;if(Math.abs(ty-PY)<1e-4)PY=ty;if(PX!==LS.px||PY!==LS.py)GLW.style.translate=(-PX*9)+"px "+(-PY*6)+"px"}
  if(!test&&!drag)return;
- HOV=-1;if(R&&on&&!drag)HOV=hit(MX,MY)}
+ if(!on||drag||MX<0||MY<0||MX>SW||MY>SH){HOV=-1;return}
+ HOV=R?hit(MX,MY):-1}
 /* which cookie is at stage point (x,y): exact 3D test first, then a forgiving ellipse around each cookie */
 function hit(x,y){if(!R)return -1;RC=RC||new THREE.Raycaster();RC.setFromCamera(new THREE.Vector2(x/SW*2-1,-(y/SH*2-1)),CAM);const h=RC.intersectObjects(SC.children,true);
  if(h.length){let o=h[0].object;while(o&&!M.some(q=>q.o===o))o=o.parent;const k=M.findIndex(q=>q.o===o);if(k>-1)return k}
@@ -994,15 +1010,15 @@ const NOHOV=matchMedia("(hover:none)");
 function updTip(){
  const t=$("tip");
  if(hov>-1&&!drag&&!NOHOV.matches){
-  if(tipH!==hov){tipH=hov;$("tipt").textContent=C[hov].n;$("tips").textContent=C[hov].t;TW=t.offsetWidth}
+  if(tipH!==hov){tipH=hov;$("tipt").textContent=C[hov].n;$("tips").textContent=C[hov].t;TW=t.offsetWidth;tipHeight=t.offsetHeight}
   const x=Math.max(12,Math.min(SW-TW-12,MX+16+TW>SW-12?MX-16-TW:MX+16));
-  const y=Math.max(12,Math.min(SH-t.offsetHeight-12,MY-18));
+  const y=Math.max(12,Math.min(SH-tipHeight-12,MY-18));
   t.style.transform="translate("+x+"px,"+y+"px) rotate(-2deg)";t.classList.add("on");
  }else if(tipH!==-1){tipH=-1;t.classList.remove("on")}
 }
 function loop(){
-  DT=clk(WC);requestAnimationFrame(loop);
-  if(dOpen>-1||aOpen||listOpen){NEED=2;if(tipH!==-1){tipH=-1;hov=-1;$("tip").classList.remove("on")}return}
+  wheelFrame=0;DT=clk(WC);
+  if(dOpen>-1||aOpen||listOpen){NEED=2;WC.t=0;if(tipH!==-1){tipH=-1;hov=-1;$("tip").classList.remove("on")}return}
   {const now=performance.now(),tg=RM||drag?0:(now-LA<IDLE_MS?1:0);IA+=(tg-IA)*ease(tg>IA?.05:.02,DT);if(Math.abs(tg-IA)<.002)IA=tg;TT=now/1000}
   if(!drag){
     if(Math.abs(vel)>.012){pos+=vel*DT;vel*=Math.pow(Math.abs(vel)>.08?.985:.96,DT);target=null;sv=vel*60}
@@ -1016,7 +1032,9 @@ function loop(){
   if(busy){hov=-1;render();if(NEED)NEED--}else hov=-1;
   if(mm||hov!==hp||hov>-1)updTip();
   if(BL&&R){const s=Math.abs(pos-LS.p)/Math.max(DT,.001),tg=RM||!(s>0)?0:Math.min(1,s*14);FB+=(tg-FB)*ease(tg>FB?.35:.1,DT);if(Math.abs(tg-FB)<.004)FB=tg;if(FB!==LS.fb){LS.fb=FB;BL.style.filter='blur('+(.8+FB*2).toFixed(2)+'px)';R.domElement.style.setProperty('--m',FB.toFixed(3))}}
-  LS.p=pos;LS.px=PX;LS.py=PY;LS.mx=MX;LS.my=MY}
+  LS.p=pos;LS.px=PX;LS.py=PY;LS.mx=MX;LS.my=MY;
+  if(busy||mm||FB>0||vel||sv||drag||target!==pos)queueWheel();
+  else WC.t=0}
 const st=$("stage");
 st.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;moved=0;vel=0;target=null;st.setPointerCapture(e.pointerId)});
 st.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx;lx=e.clientX;moved+=Math.abs(dx);pos-=dx/sp;vel=Math.max(-.4,Math.min(.4,-dx/sp));lt=performance.now()});
@@ -1027,7 +1045,7 @@ let wt=0;st.addEventListener("wheel",e=>{const d=Math.abs(e.deltaX)>Math.abs(e.d
  if(dt>200){go(Math.round(target??pos)+s)}
  else if(a>=30){target=null;vel=Math.max(-.6,Math.min(.6,vel+s*Math.min(a,120)*.0004))}},{passive:true});
 st.addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);if(e.key==="Enter")location.hash=sl(C[active].n)});
-addEventListener("pointermove",e=>{if(e.pointerType==="touch"){MX=MY=-1e4;return}MX=e.clientX-SL;MY=e.clientY-STP});document.documentElement.addEventListener("pointerleave",()=>{MX=MY=-1e4});
+addEventListener("pointermove",e=>{if(e.pointerType==="touch"){MX=MY=-1e4;return}MX=e.clientX-SL;MY=e.clientY-STP});document.documentElement.addEventListener("pointerleave",()=>{MX=MY=-1e4;queueWheel()});
 $("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
 const sl=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ch=n=>n.split('').map((c,j)=>c==='\n'?'<br>':c===' '?' ':`<span class='mc' aria-hidden='true'><i style='--j:${j}'>${c}</i></span>`).join('');
@@ -1411,8 +1429,8 @@ function openD(i){
   const g=new THREE.Group(),t=new THREE.Group(),c=M[i].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});
   t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};dSc=.85;dSp=0;
   
-  if(!dRun){dRun=true;dLoop()}}
- SCN=null;DHH=0;NEEDD=2;DSCR=1;de.classList.add('open');de.scrollTop=0;$('jr').dataset.st='';rpUpd();pT=pC=pS=pP=lastS=0;de.classList.remove('hd','past');de.style.setProperty('--p',0);de.setAttribute('aria-hidden','false');lock(true);dReveal(de);cardCookies(de);scene(0)}
+  startDetail()}
+ SCN=null;DHH=0;NEEDD=2;DSCR=1;de.classList.add('open');de.scrollTop=0;$('jr').dataset.st='';rpUpd();pT=pC=pS=pP=lastS=0;de.classList.remove('hd','past');de.style.setProperty('--p',0);de.setAttribute('aria-hidden','false');lock(true);dReveal(de);deferCards(de);scene(0)}
 /* Look closer: project each note's pin from the turning cookie and join it to the note.
    The rim pin slides to the side nearest the notes; topping pins are chosen once, apart from the others. */
 function lcDraw(){const sv=document.querySelector('#dbody .lcs'),pn=document.querySelector('#dbody .s3');if(!sv||!pn||!dObj||dOpen<0)return;
@@ -1440,10 +1458,13 @@ addEventListener('resize',()=>{
  DHH=detail.querySelector('.dh').offsetHeight;
  DSCR=1;
  pS=cp(detail.scrollTop/Math.max(1,DHH-innerHeight));
- if(!R)scene(pS);
+ if(!R)scene(pS);else{NEEDD=2;startDetail()}
  rpUpd();
 });
-const DC={};let DCR=null;function dLoop(){if(dOpen<0||!dObj){dRun=false;DC.t=0;return}const dd=clk(DC);requestAnimationFrame(dLoop);
+function startDetail(){
+ if(!dRun&&dObj&&dOpen>=0){dRun=true;requestAnimationFrame(dLoop)}
+}
+const DC={};let DCR=null;function dLoop(){if(dOpen<0||!dObj||(DHH&&$('detail').scrollTop>DHH)){dRun=false;DC.t=0;return}const dd=clk(DC);
  if(DSCR||dMx!==DL.mx||dMy!==DL.my){DSCR=0;DCR=$('dc').getBoundingClientRect();const r=DCR,cx=r.left+r.width/2,cy=r.top+r.height/2,rr=r.width*.29,hv=Math.hypot(dMx-cx,dMy-cy)<rr;dHv=hv;HTX=hv?(dMx-cx)/rr:0;HTY=hv?(dMy-cy)/rr:0}
  /* a slow turn while "Naturally good." closes the scene; eases in with the line, off for reduced motion. Hover does nothing meanwhile: no extra spin, and any hover tilt eases back to level */
  const spn=RM||$("detail").scrollTop>(DHH||1e9)?0:sm(cp((pP-.9)/.06));if(spn){dHv=false;HTX=HTY=0}
@@ -1453,14 +1474,16 @@ const DC={};let DCR=null;function dLoop(){if(dOpen<0||!dObj){dRun=false;DC.t=0;r
  if(HW)dSp+=.006*HW*dd;if(spn)dSp+=.0035*spn*dd;dSc+=(1-dSc)*ease(.06,dd);if(Math.abs(1-dSc)<1e-4)dSc=1;pP+=(pS-pP)*ease(.07,dd);if(Math.abs(pS-pP)<1e-5)pP=pS;
  const pc=pP!==DL.p;if(pc||NEEDD)scene(pP);
  if(NEEDD||pc||HW||spn||dSc!==1||dTx!==DL.tx||dTy!==DL.ty){const{g,t,c}=dObj;c.rotation.y=dSp+dRy;t.rotation.x=dTl-dTy*.08;g.rotation.y=dTx*.2;g.scale.setScalar(dSc);DR.render(DM,DK);lcDraw();if(NEEDD)NEEDD--}
- DL.p=pP;DL.tx=dTx;DL.ty=dTy;DL.mx=dMx;DL.my=dMy}
+ DL.p=pP;DL.tx=dTx;DL.ty=dTy;DL.mx=dMx;DL.my=dMy;
+ if(NEEDD||HW||spn||dSc!==1||dTx!==HTX||dTy!==HTY||pP!==pS)requestAnimationFrame(dLoop);
+ else{dRun=false;DC.t=0}}
 function dReveal(de){de.querySelectorAll('.ix,.dg,.do').forEach(s=>{let k=0;s.querySelectorAll('h3,.it,.nu>div,.dv li,.rcp>div,.st li,.ri h4,.rm h4,.ri li,.rm li,.sw>div,.dg p,.dg li,.oc').forEach(el=>{const h=el.tagName==='H3';if(!el.classList.contains('oc'))el.classList.add('fu');el.style.setProperty('--d',h?'0s':(.05+Math.min(k++,6)*.05)+'s')})});
  de.querySelectorAll('.oc').forEach((el,n)=>el.style.setProperty('--i',n));
  const els=de.querySelectorAll('.fu,.oc'),tok=++RVT;if(RIO)RIO.disconnect();
  setTimeout(()=>{if(tok!==RVT)return;if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
   RIO=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');RIO.unobserve(en.target)}}),{root:de,rootMargin:'0px 0px 4% 0px'});els.forEach(e=>RIO.observe(e))},250)}
 let RIO=null,RVT=0;
-let dMx=-1e4,dMy=-1e4,lastS=0;addEventListener('pointermove',e=>{dMx=e.clientX;dMy=e.clientY});
+let dMx=-1e4,dMy=-1e4,lastS=0;addEventListener('pointermove',e=>{dMx=e.clientX;dMy=e.clientY;if(dOpen>=0&&(!DHH||$('detail').scrollTop<=DHH))startDetail()});
 let pT=0,pC=0,pRun=false,pS=0,pP=0,dRy=0,dTl=.8,HTX=0,HTY=0,HW=0;
 const ING={'peanut butter':'Binds the dough and makes a creamy filling. Stir the jar first to mix in the oil.','sweet potato':'Mash until smooth for a moist, even crumb.','maple syrup or honey':'Either gives the batter sweetness and moisture. Choose one.','cacao powder':'Gives the whole square its deep chocolate flavour.','dark chocolate chips':'Melt into glossy pockets as the brownies bake.','apples':'Simmer until tender so the pieces fold into the dough.','greek yogurt':'Binds the flour and gives the crumb a gentle tang.','all-purpose flour':'Helps the folds hold together around the fruit.','powdered sugar':'Dissolves quickly to give the glaze a silky finish.','light butter':'Melt it and let it cool before whisking in the yolk.','brown sweetener':'Pack it into the measuring cup before adding it.','egg yolk':'Helps bind the dough and keeps the middle tender.','plain flour':'Gives the dough enough structure to hold the chocolate.','dark chocolate':'Cut uneven pieces for both small flecks and larger pools.','almond flour':'Gluten-free, with a soft, nutty crumb.','cinnamon':'Warm spice that brings out natural sweetness.','sea salt':'A pinch to sharpen every flavour.','brown butter':'Toasted milk solids give the dough its nutty flavour.','chocolate chips':'Melt into little pockets in the soft banana crumb.','oat flour':'Wholegrain and gentle on the texture.','maple syrup':'Pure, lightly sweet and unrefined.','vanilla':'Real vanilla for a rounded aroma.','chickpea flour':'Protein-rich and naturally gluten-free.','85% dark chocolate':'Deep cocoa flavour with little sugar.','cacao nibs':'Crunchy, bitter-sweet and full of antioxidants.','coconut sugar':'A gentle, caramel-like sweetener.','ginger':'A warming, zesty kick.','nutmeg':'Soft, sweet spice with a cosy aroma.','shredded coconut':'Chewy, tropical and naturally sweet.','lime zest':'Bright citrus oils for a fresh finish.','coconut oil':'Gives a tender bite and light richness.','white bread flour':'Gives the bites a springy, chewy crumb.','baking powder':'Helps the dough puff up in the oven.','granulated sugar':'Adds a crisp coating to the warm crust.','ripe banana':'Binds the dough and sweetens it naturally.','lemon zest':'A sunny, aromatic lift.'};
 const NU=[[81],[250,5,3,13,19],[110,3,2,8,5],[195,7,2,21,2],[230,8,3,10,17],[65,3.3,0.5,3.2,0.3]];
@@ -1473,13 +1496,37 @@ const PC2={};function pAnim(){if(pRun)return;pRun=true;PC2.t=0;(function f(){pC+
 function lock(v){document.body.classList.toggle('dopen',v);document.querySelectorAll('body>header,#stage,.info').forEach(e=>v?e.setAttribute('inert',''):e.removeAttribute('inert'));if(v&&document.activeElement)document.activeElement.blur()}
 let OR=null,OS=null,OC=null,oCards=[],oRun=false;
 function oDraw(o){OS.children.filter(o=>!o.isLight).forEach(x=>OS.remove(x));OS.add(o.t);o.c.rotation.y=o.s;OR.render(OS,OC);o.ctx.clearRect(0,0,400,400);o.ctx.drawImage(OR.domElement,0,0,400,400)}
-const OC2={};function oLoop(){if(dOpen<0||!oCards.some(o=>o.h)){oRun=false;OC2.t=0;return}const od=clk(OC2);oCards.forEach(o=>{if(o.h){o.s+=.008*od;oDraw(o)}});requestAnimationFrame(oLoop)}
-function dRefresh(){if(dOpen<0||!DM||!R)return;DM.children.filter(o=>!o.isLight).forEach(o=>{disp(o);DM.remove(o)});NEEDD=2;const g=new THREE.Group(),t=new THREE.Group(),c=M[dOpen].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};cardCookies($('detail'))}
+const OC2={};function oLoop(){if(dOpen<0||!oCards.some(o=>o.h&&o.a.isConnected)){oRun=false;OC2.t=0;return}const od=clk(OC2);oCards.forEach(o=>{if(o.h){o.s+=.008*od;oDraw(o)}});requestAnimationFrame(oLoop)}
+function dRefresh(){if(dOpen<0||!DM||!R)return;DM.children.filter(o=>!o.isLight).forEach(o=>{disp(o);DM.remove(o)});NEEDD=2;const g=new THREE.Group(),t=new THREE.Group(),c=M[dOpen].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};startDetail()}
+let cardObserver=null;
+function deferCards(de){
+ cardObserver?.disconnect();
+ if(!R)return;
+ const row=de.querySelector('.ds');
+ if(!window.IntersectionObserver){cardCookies(de);return}
+ cardObserver=new IntersectionObserver(([entry],observer)=>{
+  if(!entry.isIntersecting||!row.isConnected||dOpen<0)return;
+  observer.disconnect();
+  cardCookies(de);
+ },{root:de,rootMargin:innerHeight+'px 0px'});
+ cardObserver.observe(row);
+}
+function drawPreview(o){
+ if(o.c){disp(o.c);o.t.remove(o.c)}
+ o.c=M[o.index].m.clone(true);
+ o.c.traverse(node=>{
+  if(!node.isMesh)return;
+  node.material=node.material.clone();
+  node.material.color.setHex(node.material.userData.b??0xffffff);
+ });
+ o.t.add(o.c);
+ oDraw(o);
+}
 function cardCookies(de){oCards.forEach(o=>disp(o.t));oCards=[];if(!R)return;de.querySelectorAll('.oc canvas').forEach(x=>x.remove());
  if(!OR){OR=new THREE.WebGLRenderer({antialias:true,alpha:true});OR.setPixelRatio(1);OR.outputEncoding=THREE.sRGBEncoding;OR.setSize(400,400,false);OS=new THREE.Scene();pastryLights(OS);OC=new THREE.OrthographicCamera(-1.2,1.2,1.2,-1.2,-10,10)}
  de.querySelectorAll('.oc').forEach(a=>{const j=C.findIndex(c=>sl(c.n)===a.getAttribute('href').slice(1)),cv=document.createElement('canvas');cv.width=cv.height=400;cv.setAttribute('aria-hidden','true');a.prepend(cv);
-  const t=new THREE.Group(),c=M[j].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});t.rotation.x=.8;t.add(c);
-  const o={a,cv,t,c,s:j*1.7,h:false,ctx:cv.getContext('2d')};a.onpointerenter=()=>{o.h=true;if(!oRun){oRun=true;oLoop()}};a.onpointerleave=()=>{o.h=false};oCards.push(o);oDraw(o)});
+  const t=new THREE.Group();t.rotation.x=.8;
+  const o={a,cv,t,index:j,s:j*1.7,h:false,ctx:cv.getContext('2d')};a.onpointerenter=()=>{o.h=true;if(!oRun){oRun=true;oLoop()}};a.onpointerleave=()=>{o.h=false};oCards.push(o);drawPreview(o)});
  }
 const amp=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes('&')&&n.parentElement&&!n.parentElement.closest('.amp,script,style,textarea')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split('&').forEach((p,i)=>{if(i){const s=document.createElement('span');s.className='amp';s.textContent='&';f.appendChild(s)}if(p)f.appendChild(document.createTextNode(p))});n.replaceWith(f)})};
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)amp(n);else if(n.nodeType===3&&n.parentElement)amp(n.parentElement)}))).observe(document.body,{childList:true,subtree:true});amp(document.body);
@@ -1517,12 +1564,13 @@ function route(){
  if(dOpen>-1&&dOpen!==wasD)fo($('dT'));else if(aOpen&&!wasA)fo($('abody').querySelector('h2'));
  else if(listOpen)fo(wasD>-1?$('recipeLinks').children[wasD]:$('listTitle'));
  else if(dOpen<0&&!aOpen){if(wasD>-1)fo($('stage'));else if(wasA||wasList)fo(menuToggle)}}
-addEventListener('hashchange',route);$('detail').addEventListener('scroll',()=>{const d=$('detail');pT=Math.min(1,d.scrollTop/(innerHeight*.55));pAnim();if(!DHH){const h=d.querySelector('.dh');DHH=h?h.offsetHeight:0}DSCR=1;pS=DHH?Math.min(1,Math.max(0,d.scrollTop/(DHH-innerHeight))):0;if(!R)scene(pS);const sT=d.scrollTop,rc=$('recipe'),inR=rc&&sT+innerHeight*.4>rc.offsetTop&&sT<rc.offsetTop+rc.offsetHeight;d.classList.toggle('hd',sT>lastS&&sT>120&&!inR);d.classList.toggle('past',pS>=1);lastS=sT},{passive:true});$('dback').onclick=()=>{location.hash=fromList?'recipes':''};$('aback').onclick=()=>{location.hash=''};addEventListener('keydown',e=>{if(e.key==='Escape'&&(dOpen>-1||aOpen||listOpen)){if(dOpen>-1&&!$('nuTip').hidden)hideNutritionInfo();else location.hash=dOpen>-1&&fromList?'recipes':''}});route();
+addEventListener('hashchange',route);$('detail').addEventListener('scroll',()=>{const d=$('detail');pT=Math.min(1,d.scrollTop/(innerHeight*.55));pAnim();if(!DHH){const h=d.querySelector('.dh');DHH=h?h.offsetHeight:0}DSCR=1;pS=DHH?Math.min(1,Math.max(0,d.scrollTop/(DHH-innerHeight))):0;if(!R)scene(pS);else if(d.scrollTop<=DHH)startDetail();const sT=d.scrollTop,rc=$('recipe'),inR=rc&&sT+innerHeight*.4>rc.offsetTop&&sT<rc.offsetTop+rc.offsetHeight;d.classList.toggle('hd',sT>lastS&&sT>120&&!inR);d.classList.toggle('past',pS>=1);lastS=sT},{passive:true});$('dback').onclick=()=>{location.hash=fromList?'recipes':''};$('aback').onclick=()=>{location.hash=''};addEventListener('keydown',e=>{if(e.key==='Escape'&&(dOpen>-1||aOpen||listOpen)){if(dOpen>-1&&!$('nuTip').hidden)hideNutritionInfo();else location.hash=dOpen>-1&&fromList?'recipes':''}});route();
 document.querySelectorAll('a.home').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(dOpen>-1||aOpen||listOpen){history.pushState('',document.title,location.pathname+location.search);route()}go(0)}));
-addEventListener("resize",size);size();if(window.ResizeObserver)new ResizeObserver(size).observe(st);if(document.fonts)document.fonts.ready.then(size);/* a failed first frame must never block the intro curtain below */try{loop()}catch(e){console.error(e)}{const h=document.querySelector(".hint"),cm=matchMedia("(pointer:coarse)"),st0=$("stage");let kb=false;
+addEventListener("resize",size);size();if(window.ResizeObserver)new ResizeObserver(size).observe(st);if(document.fonts)document.fonts.ready.then(size);{const h=document.querySelector(".hint"),cm=matchMedia("(pointer:coarse)"),st0=$("stage");let kb=false;
  const say=()=>{const t=kb?"← → to browse · Enter to open":cm.matches?"Swipe · tap to open":"Drag or scroll · click to open";if(h.textContent!==t)h.textContent=t};
  st0.addEventListener("focus",()=>{kb=st0.matches(":focus-visible");say()});st0.addEventListener("blur",()=>{kb=false;say()});
  cm.addEventListener&&cm.addEventListener("change",say);say()}
+try{startModels()}catch(e){ldFail(e)}
 if(loading){
  updateLoad();
  const pageLoaded=document.readyState==='complete'?Promise.resolve():new Promise(done=>window.addEventListener('load',done,{once:true}));
