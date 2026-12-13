@@ -170,6 +170,13 @@ def finish(mat,stem,index):
         strength = .055 if stem == 'chocolate-chip-cookies' else .16
     normal,rough = field(image,strength)
     rough *= np.clip(inputs['Roughness'].default_value*1.16,.45,1)
+    if stem=='apple-fritters' and (SOURCE/'icing.npy').is_file():
+        film = np.load(SOURCE/'icing.npy')
+        y,x = np.indices(rough.shape)
+        coat = film[y*film.shape[0]//rough.shape[0],x*film.shape[1]//rough.shape[1]]
+        # Pooled icing reflects a tighter highlight than the exposed crust.
+        rough = np.clip(.58-.45*coat+.09*(rough-.33),.23,.63)
+        normal[:,:,:2] = .5+(normal[:,:,:2]-.5)*(1-.7*coat[...,None])
     name = f'{stem}-{index}'
     def node(kind,x,y):
         n = tree.nodes.new('ShaderNode'+kind)

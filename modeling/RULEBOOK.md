@@ -34,6 +34,8 @@ Use the lifted piece in Christina Frangipane’s June 24 reel for the square cut
 
 ## Glazed Apple Fritters
 
+Run `fritter.py` with the original portrait photo 5 and a clean output folder. Pass that folder to `finish.py` so the intermediate GLB and its `icing.npy` gloss map stay together. The handheld reference guides the cooler icing colour and the highlights where glaze collects in folds.
+
 Trace the right-hand fritter in the middle row of photo 5. Use photos 1–4 for the folded sides and estimate a 90 mm width and 35 mm crown. Keep the exposed apple pockets, uneven lobes and pale glaze bead. Project only the pastry onto the facets. Give the glaze a tighter reflection than the base. Reconstruct the hidden underside with an inset, toasted foot. Keep the web guide points on the edge, centre and apple pieces.
 
 ## Brown Butter Banana Bread
