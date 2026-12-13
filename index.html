@@ -206,13 +206,10 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .it-top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;margin:0 -6px 10px 0}
 .it-top span{font-size:.94rem;font-weight:650;line-height:1.35;color:#392116;min-width:0}
 .it-top img{width:48%;max-width:116px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid #fff3dc80;margin-top:-6px;filter:saturate(.85) contrast(.92) sepia(.08);transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.it-top :is(.food-apple,.food-yolk,.food-vanilla){border:0;border-radius:0;object-fit:contain}
-.it-top:has(.food-vanilla){mix-blend-mode:multiply}
+.it-top :is(.food-apple,.food-yolk){border:0;border-radius:0;object-fit:contain}
 .it-top :is(.food-flour,.food-icing){filter:brightness(1.25) sepia(.12)}
-.it-top .food-vanilla{transform:rotate(42deg);filter:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .it:hover img{transform:rotate(-4deg) scale(1.04)}
- .it:hover .food-vanilla{transform:rotate(38deg) scale(1.04)}
 }
 .it b{font:700 1.45rem/1.1 Fraunces,Georgia,serif}
 .nu,.rcp{display:grid}
@@ -1272,7 +1269,7 @@ const D=[
      'Heat the oven to 170 °C (340 °F) and line a baking tray with parchment. Roll the dough into equal balls, one per cookie, and space them well apart.',
      'Bake for 5–10 minutes, until the edges are golden and the centres are soft and set. Let the cookies firm up on the tray before moving them.'],
   w:[['Brown sweetener','Brown sugar','Use the same packed volume (50 g for eight cookies) in place of the sweetener. This changes the nutrition.'],['Vanilla essence','Vanilla extract','Use the same amount.'],['Chocolate chunks','Dark chocolate chips','Use the same weight for smaller pockets of chocolate.']]}},
-{featured:[["Brown butter","brown-butter",0],["ripe banana","banana",2],["almond flour","almond",5],["maple syrup","maple",1],["chocolate chips","chips",8],["sea salt","salt",9]],
+{featured:[["Brown butter","brown-butter",0],["ripe banana","banana",2],["almond flour","almond",5],["maple syrup","maple",1],["chocolate chips","chocolate",8],["sea salt","salt",9]],
  t:'Wait until the edges hold together, then try one while the chocolate is still warm.',
  l:'Once cool, keep in a sealed container in the fridge for up to 4 days. Separate the layers with baking paper.',
  v:[['c','all ingredients, including the chocolate chips, are labelled gluten-free.'],['n','Contains butter and egg.'],['n','Made with almond flour.'],['n','Made with butter.']],
@@ -1293,7 +1290,7 @@ const D=[
    'Cool on the tray for 15 minutes so the cookies hold their shape, then lift them onto a wire rack.'
   ],
   w:[['Chocolate chips','Chopped dark chocolate','Use the same weight for bigger pockets of melted chocolate.'],['Maple syrup','Honey','Use the same volume. Check the edges early as honey browns quickly.'],['Flaky sea salt','Cinnamon','Dust the tops lightly before baking for a warm, spiced finish.']]}},
-{featured:[["Sweet potato","potato",0],["oat flour","oat",3],["cacao powder","cacao",4],["maple syrup or honey","maple",2],["dark chocolate chips","chips",9],["sea salt","salt",7]],
+{featured:[["Sweet potato","potato",0],["oat flour","oat",3],["cacao powder","cacao",4],["maple syrup or honey","maple",2],["dark chocolate chips","chocolate",9],["sea salt","salt",7]],
  t:'Slice once the centre has settled. Serve warm for soft pockets of chocolate or chilled for a firmer bite.',
  l:'Keep cooled squares covered in the fridge. Warm individual pieces before serving if you like.',
  v:[['c','you use certified gluten-free oats and gluten-free chocolate chips.'],['n','Made with eggs.'],['c','the chocolate and oats are labelled nut-free.'],['c','you choose dairy-free chocolate chips.']],
