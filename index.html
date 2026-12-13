@@ -44,7 +44,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:20p
 main{display:contents}
 /* headings that receive focus on a route change are not controls: no ring */
 [tabindex="-1"]:not(button):focus{outline:none}
-.stage{position:relative;flex:1 1 auto;min-height:260px;touch-action:pan-y;cursor:grab;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none}
+.stage{position:relative;flex:1 1 auto;min-height:0;touch-action:pan-y;cursor:grab;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none}
 .stage:active{cursor:grabbing}
 .stage:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
 .glow{position:absolute;left:50%;top:48%;width:min(78vw,560px);aspect-ratio:1;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%)}
@@ -69,7 +69,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .stage canvas.gl3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stage.gl .item{opacity:0!important;pointer-events:none}
 .stage.gl .item svg{display:none}
-.tip{position:absolute;left:0;top:0;z-index:5;display:block;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;white-space:nowrap;pointer-events:none;opacity:0;rotate:-2deg;transform-origin:left center;transition:opacity .3s ease;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.tip{position:absolute;left:0;top:0;z-index:5;display:block;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;max-width:calc(100% - 24px);width:max-content;pointer-events:none;opacity:0;transition:opacity .3s ease;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .tip.on{opacity:1;transition:opacity .7s ease}
 .tip b{display:block;font:700 1.05rem/1.1 Fraunces,Georgia,serif}
 .tip small{display:block;margin-top:3px;font:400 .75rem/1.2 "DM Sans",system-ui,sans-serif;opacity:.75}
@@ -661,6 +661,73 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
   .ab-team li{padding:18px!important}
   .ab-team b{font-size:1.05rem}
 }
+/* Keep the carousel controls in view when vertical space is limited. */
+@media(max-height:740px){
+  header{padding-block:6px}
+  .info{padding-block:2px 14px}
+  .hint{margin:0 0 8px}
+  h1{font-size:clamp(1.7rem,5vw,2.5rem)}
+  .pills{margin-bottom:10px}
+}
+@media(max-height:560px) and (max-width:479px){
+  .hint,.corner{display:none}
+  h1{font-size:1.55rem}
+  .tag{font-size:.9rem;margin-bottom:6px}
+}
+@media(max-height:560px) and (min-width:480px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(278px,46%);flex:1;min-height:0}
+  .info{align-self:center;padding:0 12px 10px}
+  h1{font-size:clamp(1.5rem,min(4.4vw,8vh),2.65rem)}
+  .tag{font-size:.95rem}
+  .hint{font-size:.65rem}
+  .corner{display:none}
+  .nav .seer{padding-inline:14px}
+  .nav{gap:6px}
+}
+@media(max-height:360px){
+  .hint{display:none}
+  .pills{margin-bottom:6px}
+  .tag{margin-bottom:6px}
+}
+@media(max-width:479px) and (max-height:420px){
+  .pills{display:none}
+  .info{padding-bottom:6px}
+  h1{font-size:1.3rem}
+}
+@media(max-width:360px){
+  header{padding-inline:14px}
+  .brand{font-size:1.14rem}
+  .hr{gap:10px}
+  .count{font-size:.8rem}
+  .info{padding-inline:12px}
+}
+/* Short screens need room for the recipe notes to flow below the model. */
+@media(max-height:560px),(max-width:699px) and (max-height:700px){
+  .dh{height:auto;margin:0}
+  .dst{position:relative;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;row-gap:16px;padding:12px 0 40px;overflow:clip}
+  .dst::before,.dst .lcs{display:none}
+  .dst h2,.dst .dl,.dst .dr,.dst .sp{position:static;opacity:1!important;transform:none!important;translate:none;pointer-events:auto!important}
+  .dst h2{grid-column:1/-1;padding:0}
+  .dst .dl,.dst .dr{grid-row:2;max-width:none;font-size:min(4vw,1rem);text-align:center}
+  .dst .dc{position:relative;grid-column:1/-1;top:auto;left:auto;justify-self:center;width:min(124vw,90svh,760px);transform:none;animation:none;margin-block:max(-13vw,-10svh,-78px)}
+  .dst .dc::before{content:'';position:absolute;inset:15%;background:var(--dacc);opacity:.22;border-radius:50%;z-index:-1}
+  .dst .sp{grid-column:1/-1;width:min(88vw,560px);justify-self:center;text-align:left;padding-top:16px;border-top:1px solid var(--line)}
+  .dst .s3 .lcn{display:none}
+  .dst .s3.pin ol li{padding-left:0;text-indent:0}
+  .dst .ig li{font-size:1.35rem}
+  .dst .sp.C{text-align:center}
+}
+@media(min-width:560px) and (max-height:560px){
+  #detail .dtop{padding-block:calc(6px + env(safe-area-inset-top,0px)) 6px;background:var(--bg)}
+  #detail .rp{top:calc(7px + env(safe-area-inset-top,0px));bottom:auto;height:44px;padding-inline:18px}
+  #detail.hd .dtop{transform:none}
+  .dst{row-gap:8px;padding-top:4px}
+  .dst h2{font-size:min(var(--fs),11svh)}
+  .dst .dc{width:82svh}
+}
+@media(min-width:700px) and (min-height:561px){
+  .ig li{font-size:clamp(1.45rem,min(3.6vw,4svh),3rem)}
+}
 </style>
 </head>
 <body>
@@ -782,14 +849,15 @@ const clk=o=>{const t=performance.now(),d=o.t?Math.min(4,(t-o.t)/16.667):1;o.t=t
 /* cached layout + 'only redraw when something changed' bookkeeping */
 let SW=1,SH=1,SL=0,STP=0,NEED=2,NEEDD=2,DSCR=1,DHH=0,SCN=null,TW=0,tipH=-2;const LS={p:NaN,px:NaN,py:NaN,mx:NaN,my:NaN},DL={p:NaN,tx:NaN,ty:NaN,mx:NaN,my:NaN},RM=matchMedia('(prefers-reduced-motion:reduce)').matches,GLW=$('glow'),wake=()=>{NEED=2};
 const disp=o=>o.traverse(x=>{if(x.isMesh&&x.material)x.material.dispose()});
-function size(){const w=innerWidth,stg=$("stage"),h=stg.clientHeight,br=stg.getBoundingClientRect();SW=stg.clientWidth;SH=h;SL=br.left;STP=br.top;wake();NEEDD=2;DHH=0;
-  const T=11*Math.PI/180,s0=w<700?w*.62:w*.3,pad=12,vert=s0*Math.sin(T)+16;
-  const iw=Math.max(80,Math.min(w<700?w*.64:w*.36,560,(h-pad)/1.12,(h-pad-2*vert)/.9));
+function size(){const stg=$("stage"),h=stg.clientHeight,br=stg.getBoundingClientRect();SW=stg.clientWidth;SH=h;SL=br.left;STP=br.top;wake();NEEDD=2;DHH=0;
+  if(tipH!==-1)TW=$("tip").offsetWidth;
+  const s0=Math.min(Math.max(SW*.3,Math.min(240,SW*.62)),h*.54);
+  const iw=Math.max(1,Math.min(Math.max(SW*.36,Math.min(270,SW*.64)),560,(h-16)/1.4));
   sp=Math.max(s0,iw*1.12);
   items.forEach(e=>e.style.setProperty("--w",iw+"px"));
   GLW.style.top=(h/2)+"px";IW=iw;
   if(R){const sw=SW;R.setSize(sw,h,false);CAM.left=-sw/2;CAM.right=sw/2;CAM.top=h/2;CAM.bottom=-h/2;CAM.updateProjectionMatrix();if(BL){BL.width=Math.max(1,R.domElement.width>>1);BL.height=Math.max(1,R.domElement.height>>1);R.domElement.style.setProperty('--r0',(iw*.75)+'px');R.domElement.style.setProperty('--r1',(iw*1.5)+'px')}}
-  GLW.style.width=Math.min(iw*1.4,h-12)+"px"}
+  GLW.style.width=(iw*1.4)+"px"}
 /* idle motion: the front cookie floats (desktop) / spins (phones) for a while after the last interaction,
    then eases to a stop so the page stops redrawing and saves battery. Any touch, click, key or scroll wakes it. */
 let LA=performance.now(),IA=RM?0:1,TT=0;const IDLE_MS=CO?10000:20000;
@@ -825,7 +893,15 @@ function hit(x,y){if(!R)return -1;RC=RC||new THREE.Raycaster();RC.setFromCamera(
  if(h.length){let o=h[0].object;while(o&&!M.some(q=>q.o===o))o=o.parent;const k=M.findIndex(q=>q.o===o);if(k>-1)return k}
  let k=-1,b=1;M.forEach((q,i)=>{const v=((x-SW/2-q.cx)/q.r)**2+((y-SH/2-q.cy)/(q.r*.95))**2;if(v<b){b=v;k=i}});return k}
 const NOHOV=matchMedia("(hover:none)");
-function updTip(){const t=$("tip");if(hov>-1&&!drag&&!NOHOV.matches){if(tipH!==hov){tipH=hov;$("tipt").textContent=C[hov].n;$("tips").textContent=C[hov].t;TW=t.offsetWidth}let l=MX+16;if(l+TW>SW-8)l=MX-16-TW;t.style.transform="translate("+l+"px,"+(MY-18)+"px)";t.style.transformOrigin=l<MX?"right center":"left center";t.classList.add("on")}else if(tipH!==-1){tipH=-1;t.classList.remove("on")}}
+function updTip(){
+ const t=$("tip");
+ if(hov>-1&&!drag&&!NOHOV.matches){
+  if(tipH!==hov){tipH=hov;$("tipt").textContent=C[hov].n;$("tips").textContent=C[hov].t;TW=t.offsetWidth}
+  const x=Math.max(12,Math.min(SW-TW-12,MX+16+TW>SW-12?MX-16-TW:MX+16));
+  const y=Math.max(12,Math.min(SH-t.offsetHeight-12,MY-18));
+  t.style.transform="translate("+x+"px,"+y+"px) rotate(-2deg)";t.classList.add("on");
+ }else if(tipH!==-1){tipH=-1;t.classList.remove("on")}
+}
 function loop(){
   DT=clk(WC);requestAnimationFrame(loop);
   if(dOpen>-1||aOpen){NEED=2;if(tipH!==-1){tipH=-1;hov=-1;$("tip").classList.remove("on")}return}
@@ -1214,7 +1290,7 @@ function openD(i){
  bindNutritionInfo();
  if(R){
   if(!DR){DR=new THREE.WebGLRenderer({antialias:true,alpha:true});DR.domElement.setAttribute('aria-hidden','true');DR.setPixelRatio(Math.min(devicePixelRatio||1,2));DR.outputEncoding=THREE.sRGBEncoding;DM=new THREE.Scene();pastryLights(DM);DK=new THREE.OrthographicCamera(-1.725,1.725,1.725,-1.725,-10,10)}
-  const S=Math.min(innerWidth*1.35,960),dc=$('dc');DR.setSize(S,S,false);dc.appendChild(DR.domElement);
+  const dc=$('dc');DR.setSize(dc.clientWidth,dc.clientWidth,false);dc.appendChild(DR.domElement);
   DM.children.filter(o=>!o.isLight).forEach(o=>{disp(o);DM.remove(o)});
   const g=new THREE.Group(),t=new THREE.Group(),c=M[i].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});
   t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};dSc=.85;dSp=0;
@@ -1237,7 +1313,20 @@ function lcDraw(){const sv=document.querySelector('#dbody .lcs'),pn=document.que
  let h='';lis.forEach((li,j)=>{const t=pts[j];if(!t)return;const x=t[0].toFixed(1),y=t[1].toFixed(1);
   if(!mob)h+=`<line x1='${x}' y1='${y}' x2='${rp[j][0].toFixed(1)}' y2='${rp[j][1].toFixed(1)}'/>`;h+=`<circle cx='${x}' cy='${y}' r='11'/><text x='${x}' y='${y}'>${j+1}</text>`});
  sv.innerHTML=h;sv.style.opacity=o}
-addEventListener('resize',()=>{if(dObj)dObj.pk=null});
+addEventListener('resize',()=>{
+ if(dOpen<0)return;
+ if(dObj){
+  dObj.pk=null;
+  const width=$('dc').clientWidth;
+  DR.setSize(width,width,false);
+ }
+ const detail=$('detail');
+ DHH=detail.querySelector('.dh').offsetHeight;
+ DSCR=1;
+ pS=cp(detail.scrollTop/Math.max(1,DHH-innerHeight));
+ if(!R)scene(pS);
+ rpUpd();
+});
 const DC={};let DCR=null;function dLoop(){if(dOpen<0||!dObj){dRun=false;DC.t=0;return}const dd=clk(DC);requestAnimationFrame(dLoop);
  if(DSCR||dMx!==DL.mx||dMy!==DL.my){DSCR=0;DCR=$('dc').getBoundingClientRect();const r=DCR,cx=r.left+r.width/2,cy=r.top+r.height/2,rr=r.width*.29,hv=Math.hypot(dMx-cx,dMy-cy)<rr;dHv=hv;HTX=hv?(dMx-cx)/rr:0;HTY=hv?(dMy-cy)/rr:0}
  /* a slow turn while "Naturally good." closes the scene; eases in with the line, off for reduced motion. Hover does nothing meanwhile: no extra spin, and any hover tilt eases back to level */
