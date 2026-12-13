@@ -202,8 +202,18 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
   .ig li{font-size:1.6rem}
 }
 .ix{padding:10vh clamp(20px,6vw,100px);border-top:1px solid var(--line)}
-.it{background:var(--dacc);border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;color:#3b2418}
-.it span{font-size:.8rem;letter-spacing:.14em;color:color-mix(in srgb,#3b2418 72%,#000)}
+.it{background:var(--dacc);border-radius:20px;padding:20px;display:flex;flex-direction:column;color:#3b2418}
+.it-top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;margin:0 -6px 10px 0}
+.it-top span{font-size:.94rem;font-weight:650;line-height:1.35;color:#392116;min-width:0}
+.it-top img{width:48%;max-width:116px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid #fff3dc80;margin-top:-6px;filter:saturate(.85) contrast(.92) sepia(.08);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.it-top :is(.food-apple,.food-banana,.food-yolk,.food-chocolate,.food-vanilla){border:0;border-radius:0;object-fit:contain}
+.it-top:has(.food-vanilla){mix-blend-mode:multiply}
+.it-top :is(.food-flour,.food-icing){filter:brightness(1.25) sepia(.12)}
+.it-top .food-vanilla{transform:rotate(42deg);filter:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .it:hover img{transform:rotate(-4deg) scale(1.04)}
+ .it:hover .food-vanilla{transform:rotate(38deg) scale(1.04)}
+}
 .it b{font:700 1.45rem/1.1 Fraunces,Georgia,serif}
 .nu,.rcp{display:grid}
 .nu b,.rcp b{display:block;font:700 clamp(2rem,4vw,3rem)/1 Fraunces,Georgia,serif;margin-bottom:6px}
@@ -212,7 +222,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .fi.in{opacity:1;translate:none}
 .ix{display:flex;flex-direction:column}
 .ic{flex-wrap:wrap}
-.it{position:relative;overflow:hidden}
+.it{position:relative;overflow:hidden;isolation:isolate}
 .it::after{content:'';position:absolute;z-index:0;right:-60px;top:-60px;width:200px;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.18}
 .it>*{position:relative;z-index:1}
 .it b{display:block}
@@ -263,6 +273,7 @@ body.dopen>header,body.dopen #stage,body.dopen .info{opacity:0!important;transit
 .ic{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
 @media(max-width:699px){
   .it{min-height:150px}
+  .it-top img{max-width:98px}
 }
 @media(min-width:700px){
   .ic{grid-template-columns:repeat(var(--c2,3),minmax(0,1fr))}
@@ -1087,12 +1098,13 @@ const unit=x=>x.r.unit||'cookie';
 const units=x=>unit(x)==='sandwich'?'sandwiches':unit(x)+'s';
 const rnote=(x,s)=>s===1?'':x.r.unit==='bite'?`Makes ${mk(x,s)} bites. Keep each piece about 30 g and bake one tray at a time.`:x.r.unit==='sandwich'?`Makes about ${mk(x,s)} sandwiches. Shape ${mk(x,s)*2} cookies and bake one tray at a time.`:x.r.unit==='brownie'?`Makes ${mk(x,s)} brownies. ${s<1?'Use a smaller dish':'Divide between matching dishes'} to keep the batter depth the same.`:x.r.unit==='fritter'?`Makes ${mk(x,s)} fritters. Air-fry in a single layer, one basket at a time.`:s<1?`Half batch · makes ${mk(x,s)} cookies. Times and oven temperature stay the same.`:`${s}× batch · makes ${mk(x,s)} cookies. Bake one tray at a time; times and oven temperature stay the same.`;
 document.addEventListener('click',e=>{const b=e.target.closest('.sc button');if(!b)return;const s=+b.dataset.s;if(s===SCL)return;SCL=s;const x=D[dOpen];if(!x)return;
+ $('dbody').querySelectorAll('.it-top span').forEach((el,j)=>el.innerHTML=featuredAmount(x,x.featured[j],s));
  const sec=$('recipe'),ul=sec.querySelector('.ri ul'),rc=sec.querySelector('.rcp'),sw=$('dbody').querySelector('.sw');sw.classList.add('sw8');$('dbody').querySelector('.swn').textContent=swLbl(s);sec.querySelectorAll('.sc button').forEach(o=>{const on=+o.dataset.s===s;o.setAttribute('aria-checked',on);o.tabIndex=on?0:-1});
  ul.classList.add('sw8');rc.classList.add('sw8');sec.querySelector('.rnote').textContent=rnote(x,s);const dr=$('dbody').querySelector('.dr');if(dr)dr.textContent=`Makes ${mk(x,s)} ${units(x)}`;
  setTimeout(()=>{ul.innerHTML=ingList(x,s);ul.querySelectorAll('li').forEach(li=>li.classList.add('fu','in'));sec.querySelector('.mk-n').textContent=mk(x,s);sw.innerHTML=swList(x,s);requestAnimationFrame(()=>{ul.classList.remove('sw8');rc.classList.remove('sw8');sw.classList.remove('sw8')})},180)});
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.sc button');if(!b||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const bs=[...b.parentNode.children],j=bs.indexOf(b)+(e.key==='ArrowRight'?1:-1),t=bs[(j+bs.length)%bs.length];t.focus();t.click()});
 /* recipe-page footer */
-const foot=i=>`<footer class='ft'><div class='ft-top'><div class='ft-brand'><span class='brand'>Crumb &amp; Co.</span><p>Healthier cookies you can bake at home, with simple ingredients and no fuss.</p><p><a href='#about'>About us</a></p></div><nav aria-label='All recipes'><h4>Recipes</h4><ul>${C.map((c,j)=>`<li><a href='#${sl(c.n)}'${j===i?" aria-current='page'":''}>${c.n}</a></li>`).join('')}</ul></nav><div><h4>Good to know</h4><p>Nutrition values are approximate, per serving.</p></div></div><div class='ft-bot'><span>© 2026 Crumb &amp; Co.</span><button type='button' class='ft-up'>Back to top <svg class='ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M6 11l6-6 6 6'/></svg></button></div></footer>`;
+const foot=i=>`<footer class='ft'><div class='ft-top'><div class='ft-brand'><span class='brand'>Crumb &amp; Co.</span><p>Healthier cookies you can bake at home, with simple ingredients and no fuss.</p><p><a href='#about'>About us</a></p></div><nav aria-label='All recipes'><h4>Recipes</h4><ul>${C.map((c,j)=>`<li><a href='#${sl(c.n)}'${j===i?" aria-current='page'":''}>${c.n}</a></li>`).join('')}</ul></nav><div><h4>Good to know</h4><p>Nutrition values are approximate, per serving.</p></div></div><div class='ft-bot'><span>© 2026 Crumb &amp; Co.</span><a href="assets/ingredients/credits.html">Ingredient photo credits</a><button type='button' class='ft-up'>Back to top <svg class='ico' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M6 11l6-6 6 6'/></svg></button></div></footer>`;
 const JRL=document.getElementById('jr').innerHTML;
 document.addEventListener('click',e=>{const b=e.target.closest('.ft-up');if(!b)return;const pg=b.closest('.detail');if(!pg)return;
  /* jump most of the way instantly, then glide the last stretch, so long pages don't take ages */
@@ -1246,7 +1258,7 @@ addEventListener('pointerdown',()=>{if(TMS.length)acOn()},{passive:true});
 addEventListener('beforeunload',e=>{if(TMS.some(t=>!t.done)){e.preventDefault();e.returnValue=''}});
 tmLoad();if(TMS.length)tmDraw();
 const D=[
-{g:'Light butter, brown sweetener, egg yolk, plain flour, dark chocolate.',
+{featured:[["Light butter","butter",0],["brown sweetener","brown",2],["egg yolk","yolk",3],["plain flour","flour",4],["dark chocolate","chocolate",7]],
  t:'Chill the dough before rolling. The butter firms up so the cookies spread more slowly and keep a soft centre.',
  l:'Let the cookies cool completely before storing them in an airtight tin.',
  v:[['n','Plain flour contains wheat.'],['n','Made with butter and egg yolk.'],['c','the chocolate and other ingredients are labelled nut-free.'],['n','Made with butter.']],al:'Wheat, milk and egg. Check the chocolate for soy and nuts.',
@@ -1260,7 +1272,7 @@ const D=[
      'Heat the oven to 170 °C (340 °F) and line a baking tray with parchment. Roll the dough into equal balls, one per cookie, and space them well apart.',
      'Bake for 5–10 minutes, until the edges are golden and the centres are soft and set. Let the cookies firm up on the tray before moving them.'],
   w:[['Brown sweetener','Brown sugar','Use the same packed volume (50 g for eight cookies) in place of the sweetener. This changes the nutrition.'],['Vanilla essence','Vanilla extract','Use the same amount.'],['Chocolate chunks','Dark chocolate chips','Use the same weight for smaller pockets of chocolate.']]}},
-{g:'Brown butter, ripe banana, almond flour, maple syrup, chocolate chips, sea salt.',
+{featured:[["Brown butter","butter",0],["ripe banana","banana",2],["almond flour","almond",5],["maple syrup","maple",1],["chocolate chips","chips",8],["sea salt","salt",9]],
  t:'Wait until the edges hold together, then try one while the chocolate is still warm.',
  l:'Once cool, keep in a sealed container in the fridge for up to 4 days. Separate the layers with baking paper.',
  v:[['c','all ingredients, including the chocolate chips, are labelled gluten-free.'],['n','Contains butter and egg.'],['n','Made with almond flour.'],['n','Made with butter.']],
@@ -1281,7 +1293,7 @@ const D=[
    'Cool on the tray for 15 minutes so the cookies hold their shape, then lift them onto a wire rack.'
   ],
   w:[['Chocolate chips','Chopped dark chocolate','Use the same weight for bigger pockets of melted chocolate.'],['Maple syrup','Honey','Use the same volume. Check the edges early as honey browns quickly.'],['Flaky sea salt','Cinnamon','Dust the tops lightly before baking for a warm, spiced finish.']]}},
-{g:'Sweet potato, oat flour, cacao powder, maple syrup or honey, dark chocolate chips, sea salt.',
+{featured:[["Sweet potato","potato",0],["oat flour","oat",3],["cacao powder","cacao",4],["maple syrup or honey","maple",2],["dark chocolate chips","chips",9],["sea salt","salt",7]],
  t:'Slice once the centre has settled. Serve warm for soft pockets of chocolate or chilled for a firmer bite.',
  l:'Keep cooled squares covered in the fridge. Warm individual pieces before serving if you like.',
  v:[['c','you use certified gluten-free oats and gluten-free chocolate chips.'],['n','Made with eggs.'],['c','the chocolate and oats are labelled nut-free.'],['c','you choose dairy-free chocolate chips.']],
@@ -1300,7 +1312,7 @@ const D=[
      'Bake for 30–35 minutes, until the centre is set.',
      'Scatter flaky sea salt over the warm crust. Cool for at least 10 minutes before lifting out and cutting into squares.'],
   w:[['Maple syrup','Honey','Choose one sweetener and use the same volume.'],['Oat flour','Blended oats','Grind rolled oats finely before measuring.'],['Dark chocolate chips','Chopped dark chocolate','Use the same weight and leave a few larger pieces for pockets of melted chocolate.']]}},
-{g:'Apples, Greek yogurt, all-purpose flour, cinnamon, vanilla, powdered sugar.',
+{featured:[["Apples","apple",0],["Greek yogurt","yogurt",6],["all-purpose flour","flour",4],["cinnamon","cinnamon",3],["vanilla","vanilla",10],["powdered sugar","icing",8]],
  t:'Let the glaze set on a rack, then pull one apart along the apple-filled folds.',
  l:'Best the day you make them. Refrigerate leftovers in a sealed container.',
  v:[['n','Made with wheat flour.'],['n','Contains yogurt and milk.'],['y',''],['n','Contains yogurt and milk.']],al:'Wheat and milk.',
@@ -1317,7 +1329,7 @@ const D=[
      'Cook for another 5–8 minutes until golden and cooked through. Repeat with any remaining fritters. Cool completely on a rack.',
      'Whisk powdered sugar with milk and vanilla. Add a little more milk as needed until the glaze coats a spoon. Dip both sides and let the glaze set on the rack.'],
   w:[['Sweet apples','Granny Smith apples','Their tartness balances the vanilla glaze.'],['Powdered sugar','Powdered sweetener','Use one designed to replace icing sugar measure for measure.'],['Milk','Oat milk','Use the same amount in the glaze. The dough still contains dairy.']]}},
-{g:'Almond flour, maple syrup, peanut butter.',
+{featured:[["Almond flour","almond",0],["maple syrup","maple",1],["peanut butter","peanut",2,3]],
  t:'Pair up cookies of similar size before filling them. Press gently so the peanut butter reaches the edges.',
  l:'Keep in a sealed container in the fridge. For crisp edges, store the cookies unfilled and sandwich them just before serving.',
  v:[['c','all three ingredients are labelled gluten-free.'],['y',''],['n','Contains peanuts and almonds.'],['y','']],al:'Peanuts and tree nuts (almonds).',
@@ -1333,7 +1345,7 @@ const D=[
      'Bake for 8–10 minutes, until the edges are lightly golden. Let the cookies cool completely on the tray.',
      'Spread the reserved peanut butter on the flat side of every other cookie. Top with the remaining cookies, fork marks facing out.'],
   w:[['Smooth peanut butter','Crunchy filling','Keep the dough smooth and use crunchy peanut butter between the cookies.'],['Maple syrup','Honey','Use the same volume. This version is no longer vegan.'],['Peanut butter','Almond butter','Choose a creamy almond butter with a similar consistency for the dough and filling.']] }},
-{g:'White bread flour, Greek yogurt, baking powder, cinnamon, granulated sugar.',
+{featured:[["White bread flour","flour",0],["Greek yogurt","yogurt",3],["baking powder","baking",1],["cinnamon","cinnamon",6],["granulated sugar","sugar",5]],
  t:'Roll the bites in cinnamon sugar as soon as they’re cool enough to handle. The warmth helps the sugar stick.',
  l:'Best served warm. Keep cooled bites in a sealed container and reheat briefly before serving.',
  v:[['n','Bread flour contains wheat.'],['n','Made with Greek yogurt.'],['y',''],['n','Made with Greek yogurt.']],al:'Wheat and milk. Egg if using egg wash.',
@@ -1376,9 +1388,25 @@ function bindNutritionInfo(){
 document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('.nu-hint') && $('nuTip') && !$('nuTip').hidden)hideNutritionInfo();
 });
+// Featured ingredients reference the same rows as the full recipe and cook mode.
+function featuredAmount(x,[,photo,row,extra],scale){
+ const amount=i=>scAmt(x.r.i[i][0],scale).split(' · ')[0];
+ if(extra!=null)return amount(row)+' dough<br>'+amount(extra)+' filling';
+ const size={apple:' medium',banana:' medium',potato:' large'};
+ return amount(row)+(size[photo]||'');
+}
+function featuredCard(x,item){
+ const [name,photo]=item;
+ return `<div class="it">
+  <div class="it-top"><span>${featuredAmount(x,item,SCL)}</span>
+   <img class="food-${photo}" src="assets/ingredients/${photo}.webp" alt="" decoding="async">
+  </div>
+  <div><b>${name}</b><p>${ING[name.toLowerCase()]}</p></div>
+ </div>`;
+}
 function openD(i){
  if(SCLI!==i){SCL=1;SCLI=i}dOpen=i;const k=C[i],x=D[i],de=$('detail'),pad=n=>String(n).padStart(2,'0');de.style.setProperty('--dacc',k.a);
- $('dbody').innerHTML=`<section class='dh'><div class='dst' style='--fs:${(150/k.n.length).toFixed(2)}vw'><span class='dl'>Recipe no. ${pad(i+1)}</span><span class='dr'>Makes ${mk(x,SCL)} ${units(x)}</span><h2 id='dT' tabindex='-1' aria-label='${k.n}' style='--fs:${(150/k.n.length).toFixed(2)}vw'>${ch(k.n)}</h2><div class='dc' id='dc'></div><div class='sp R s2'><p class='dt'>${k.t}</p><p>${k.d}</p><p class='dn'>${k.p.join(' · ')}</p></div><div class='sp R s3'><h3>Look closer</h3><ol>${x.lc.map((a,j)=>`<li><b><i class='lcn' aria-hidden='true'>${j+1}</i>${a[0]}</b> ${a[1]}</li>`).join('')}</ol></div><svg class='lcs' aria-hidden='true'></svg><div class='sp L s4'><h3>What's in it</h3><ul class='ig'>${x.g.replace(/\.$/,'').split(', ').map(g=>'<li>'+g+'</li>').join('')}</ul></div><div class='sp C s5'><p class='dt'>Naturally good.</p></div></div></section><section class='ix'><h3>Ingredients</h3><div class='ic fi' style='${(n=>`--c:${n<=5?n:Math.ceil(n/2)};--c2:${n===4?2:3}`)(x.g.split(', ').length)}'>${x.g.replace(/\.$/,'').split(', ').map((g,j)=>`<div class='it'><span>${pad(j+1)}</span><div><b>${g}</b><p>${ING[g.toLowerCase()]||'Simple, natural and minimally processed.'}</p></div></div>`).join('')}</div></section><section class='ix'><div class="nu-head"><h3>Nutrition · per ${unit(x)}</h3><div class="nu-hint"><button type="button" class="nu-info" id="nuInfo" aria-label="About this nutrition estimate" aria-describedby="nuTip" aria-controls="nuTip" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5.5"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></button><div role="tooltip" id="nuTip" class="nu-tip" hidden>${x.r.nutritionNote|| (x.r.unit==='fritter'?'Estimate for one of eight fritters with plain low-fat yogurt and all the glaze. Actual values vary with glaze and sweetener.':x.r.unit==='brownie'?'Estimate per square for a batch of 12 with maple syrup and about 250 g of cooked sweet potato.':x.r.unit==='sandwich'?'Estimate for one of eight sandwiches with one teaspoon of peanut butter filling.':'Approximate values for one cookie, based on the recipe below.')}</div></div></div><div class='nu fi'>${NU[i].map((v,j)=>[['Energy','Protein','Fibre','Sugars','Fat'][j],v+(j?' g':' kcal')]).map(a=>`<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div></section><section class='ix' id='diet'><h3>Dietary</h3><p class='dv-c'><b>Contains:</b> ${x.al}${x.mc?`<span class='dv-mc'><b>May contain:</b> ${x.mc}</span>`:''}</p><ul class='dv'>${dvList(x)}</ul><p class='nu-n'>Based on the ingredients as written. If you bake for an allergy, check every label.</p></section><section class='ix' id='recipe'><h3>The recipe</h3><div class='rcp fi'><div class='rt'><b>${x.r.tot}</b><span>Total</span></div><div><b>${x.r.prep}</b><span>Prep</span></div><div><b>${x.r.bake}</b><span>${x.r.unit==='fritter'?'Air-fry':'Bake'}</span></div><div><b>${x.r.oven}</b><span>${x.r.unit==='fritter'?'Air fryer':'Oven'} · ${x.r.ovenF}</span></div><div><b class='mk-n'>${mk(x,SCL)}</b><span>${units(x)[0].toUpperCase()+units(x).slice(1)}</span></div></div><p class='rtn'>${x.r.tn}${x.r.source ? `<br>Adapted from <a href='${x.r.source}' target='_blank' rel='noopener noreferrer'>${x.r.author}</a>.` : ''}</p><p class='tkh'><span>Tap an ingredient or step to tick it off.</span><button type='button' class='tkc'${tkAny()?'':' hidden'}>Clear ticks</button></p><div class='rg'><div class='ri'><div class='rh'><h4>You'll need</h4><div class='sc' role='radiogroup' aria-label='Batch size'>${SCS.map(v=>`<button type='button' role='radio' data-s='${v}' aria-checked='${v===SCL}' tabindex='${v===SCL?0:-1}' aria-label='${v===.5?'Half':v+' times the'} batch'>${v===.5?'½':v}×</button>`).join('')}</div></div><p class='rnote' aria-live='polite'>${rnote(x,SCL)}</p><ul>${ingList(x,SCL)}</ul></div><div class='rm'><h4>Method</h4><ol>${x.r.m.map((s,j)=>`<li><button type='button' class='tk' data-tk='m${j}' aria-pressed='${tkHas('m',j)}'>${durB(s)}</button></li>`).join('')}</ol></div></div></section><section class='ix'><h3>Healthy swaps<span class='swn'>${swLbl(SCL)}</span></h3><div class='sw'>${swList(x,SCL).replace(/ class='fu in'/g,'')}</div></section><section class='dg'><div><h3>Serving tips</h3><p>${x.t}</p></div><div><h3>Storage</h3><p>${x.l}</p></div></section><section class='do'><h3>More recipes</h3><div class='ds'>${C.map((c,j)=>j===i?'':`<a class='oc' href='#${sl(c.n)}' style='background:${c.a}'><span>${pad(j+1)}</span><b>${c.n}</b><small>${c.t}</small></a>`).join('')}</div></section>${foot(i)}`;
+ $('dbody').innerHTML=`<section class='dh'><div class='dst' style='--fs:${(150/k.n.length).toFixed(2)}vw'><span class='dl'>Recipe no. ${pad(i+1)}</span><span class='dr'>Makes ${mk(x,SCL)} ${units(x)}</span><h2 id='dT' tabindex='-1' aria-label='${k.n}' style='--fs:${(150/k.n.length).toFixed(2)}vw'>${ch(k.n)}</h2><div class='dc' id='dc'></div><div class='sp R s2'><p class='dt'>${k.t}</p><p>${k.d}</p><p class='dn'>${k.p.join(' · ')}</p></div><div class='sp R s3'><h3>Look closer</h3><ol>${x.lc.map((a,j)=>`<li><b><i class='lcn' aria-hidden='true'>${j+1}</i>${a[0]}</b> ${a[1]}</li>`).join('')}</ol></div><svg class='lcs' aria-hidden='true'></svg><div class='sp L s4'><h3>What's in it</h3><ul class='ig'>${x.featured.map(([g])=>'<li>'+g+'</li>').join('')}</ul></div><div class='sp C s5'><p class='dt'>Naturally good.</p></div></div></section><section class='ix'><h3>Ingredients</h3><div class='ic fi' style='${(n=>`--c:${n<=5?n:Math.ceil(n/2)};--c2:${n===4?2:3}`)(x.featured.length)}'>${x.featured.map(item=>featuredCard(x,item)).join('')}</div></section><section class='ix'><div class="nu-head"><h3>Nutrition · per ${unit(x)}</h3><div class="nu-hint"><button type="button" class="nu-info" id="nuInfo" aria-label="About this nutrition estimate" aria-describedby="nuTip" aria-controls="nuTip" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5.5"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></button><div role="tooltip" id="nuTip" class="nu-tip" hidden>${x.r.nutritionNote|| (x.r.unit==='fritter'?'Estimate for one of eight fritters with plain low-fat yogurt and all the glaze. Actual values vary with glaze and sweetener.':x.r.unit==='brownie'?'Estimate per square for a batch of 12 with maple syrup and about 250 g of cooked sweet potato.':x.r.unit==='sandwich'?'Estimate for one of eight sandwiches with one teaspoon of peanut butter filling.':'Approximate values for one cookie, based on the recipe below.')}</div></div></div><div class='nu fi'>${NU[i].map((v,j)=>[['Energy','Protein','Fibre','Sugars','Fat'][j],v+(j?' g':' kcal')]).map(a=>`<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div></section><section class='ix' id='diet'><h3>Dietary</h3><p class='dv-c'><b>Contains:</b> ${x.al}${x.mc?`<span class='dv-mc'><b>May contain:</b> ${x.mc}</span>`:''}</p><ul class='dv'>${dvList(x)}</ul><p class='nu-n'>Based on the ingredients as written. If you bake for an allergy, check every label.</p></section><section class='ix' id='recipe'><h3>The recipe</h3><div class='rcp fi'><div class='rt'><b>${x.r.tot}</b><span>Total</span></div><div><b>${x.r.prep}</b><span>Prep</span></div><div><b>${x.r.bake}</b><span>${x.r.unit==='fritter'?'Air-fry':'Bake'}</span></div><div><b>${x.r.oven}</b><span>${x.r.unit==='fritter'?'Air fryer':'Oven'} · ${x.r.ovenF}</span></div><div><b class='mk-n'>${mk(x,SCL)}</b><span>${units(x)[0].toUpperCase()+units(x).slice(1)}</span></div></div><p class='rtn'>${x.r.tn}${x.r.source ? `<br>Adapted from <a href='${x.r.source}' target='_blank' rel='noopener noreferrer'>${x.r.author}</a>.` : ''}</p><p class='tkh'><span>Tap an ingredient or step to tick it off.</span><button type='button' class='tkc'${tkAny()?'':' hidden'}>Clear ticks</button></p><div class='rg'><div class='ri'><div class='rh'><h4>You'll need</h4><div class='sc' role='radiogroup' aria-label='Batch size'>${SCS.map(v=>`<button type='button' role='radio' data-s='${v}' aria-checked='${v===SCL}' tabindex='${v===SCL?0:-1}' aria-label='${v===.5?'Half':v+' times the'} batch'>${v===.5?'½':v}×</button>`).join('')}</div></div><p class='rnote' aria-live='polite'>${rnote(x,SCL)}</p><ul>${ingList(x,SCL)}</ul></div><div class='rm'><h4>Method</h4><ol>${x.r.m.map((s,j)=>`<li><button type='button' class='tk' data-tk='m${j}' aria-pressed='${tkHas('m',j)}'>${durB(s)}</button></li>`).join('')}</ol></div></div></section><section class='ix'><h3>Healthy swaps<span class='swn'>${swLbl(SCL)}</span></h3><div class='sw'>${swList(x,SCL).replace(/ class='fu in'/g,'')}</div></section><section class='dg'><div><h3>Serving tips</h3><p>${x.t}</p></div><div><h3>Storage</h3><p>${x.l}</p></div></section><section class='do'><h3>More recipes</h3><div class='ds'>${C.map((c,j)=>j===i?'':`<a class='oc' href='#${sl(c.n)}' style='background:${c.a}'><span>${pad(j+1)}</span><b>${c.n}</b><small>${c.t}</small></a>`).join('')}</div></section>${foot(i)}`;
  bindNutritionInfo();
  if(R){
   if(!DR){DR=new THREE.WebGLRenderer({antialias:true,alpha:true});DR.domElement.setAttribute('aria-hidden','true');DR.setPixelRatio(Math.min(devicePixelRatio||1,2));DR.outputEncoding=THREE.sRGBEncoding;DM=new THREE.Scene();pastryLights(DM);DK=new THREE.OrthographicCamera(-1.725,1.725,1.725,-1.725,-10,10)}
