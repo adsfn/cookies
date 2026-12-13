@@ -815,9 +815,11 @@ function updateLoad(i,fraction){
  if(!loading)return;
  if(i!==undefined)loads[i]=Math.max(loads[i],fraction);
  const pct=Math.floor(loads.reduce((sum,v)=>sum+v,0)/n*95)+(pageReady?5:0);
- meter.style.setProperty('--loaded',pct/100);
- meter.setAttribute('aria-valuenow',pct);
- $('loadPct').textContent=pct+'%';
+ if(meter.getAttribute('aria-valuenow')!==String(pct)){
+  meter.style.setProperty('--loaded',pct/100);
+  meter.setAttribute('aria-valuenow',pct);
+  $('loadPct').textContent=pct+'%';
+ }
  clearTimeout(stallTimer);
  if(pageReady&&loads.every(v=>v===1))finishIntro();
  else stallTimer=setTimeout(()=>ldFail(new Error('Loading stalled')),30000);
@@ -844,9 +846,35 @@ function ldFail(e){
 }
 document.addEventListener('click',e=>{if(e.target.closest('#lderrB'))location.reload()});
 if(R&&THREE.GLTFLoader){try{
+// The CDN can omit Content-Length or report compressed bytes. The GLB header
+// gives the size of the decoded stream in bytes, even on a compressed response.
+async function fetchModel(i,url){
+ const response=await fetch(url);
+ if(!response.ok)throw new Error(url+' returned '+response.status);
+ if(!response.body?.getReader)return response.arrayBuffer();
+ const reader=response.body.getReader(),header=new Uint8Array(12);
+ let data,offset=0;
+ for(;;){
+  const {value,done}=await reader.read();
+  if(done)break;
+  if(!data){
+   header.set(value.subarray(0,12-offset),offset);
+   if(offset+value.length<12){offset+=value.length;continue}
+   const view=new DataView(header.buffer),size=view.getUint32(8,true);
+   if(view.getUint32(0,true)!==0x46546c67||size<12||size>64*1024*1024)throw new Error('Invalid GLB header for '+url);
+   data=new Uint8Array(size);
+   data.set(header);
+  }
+  data.set(value,offset);
+  offset+=value.length;
+  updateLoad(i,.9*offset/data.length);
+ }
+ if(!data||offset!==data.length)throw new Error('Incomplete model '+url);
+ return data.buffer;
+}
 /* Photo-based models carry their own materials and ingredient guides. */
 function loadPastry(i,url){
- new THREE.GLTFLoader().load(url, ({scene})=>{
+ fetchModel(i,url).then(buffer=>new THREE.GLTFLoader().parse(buffer,'assets/',({scene})=>{
  const cookie=M[i], materials=[];
  scene.traverse(node=>{
   if(node.isMesh){
@@ -875,7 +903,7 @@ function loadPastry(i,url){
  wake();
  if(window.dRefresh)dRefresh();
  updateLoad(i,1);
-},event=>updateLoad(i,event.total?Math.min(.9,.9*event.loaded/event.total):0),ldFail);
+},ldFail)).catch(ldFail);
 }
 loadPastry(0,'assets/chocolate-chip-cookies.glb');
 loadPastry(1,'assets/banana-bread.glb');
