@@ -382,9 +382,11 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 }
 .hl:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
 #about .dtop{background:var(--bg)}
-.ab-story{--rail:clamp(44px,6vw,88px);--step:clamp(44px,8svh,76px);position:relative;overflow:clip}
-.ab-index{position:sticky;top:calc(50svh + 38px);height:0;width:var(--rail);z-index:2}
-.ab-stops{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);display:grid}
+.ab-story{--rail:clamp(44px,6vw,88px);--step:clamp(44px,8svh,76px);position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+.ab-story>*{grid-area:1/1}
+/* Keep the full stack inside the story when sticky positioning reaches the last section. */
+.ab-index{position:sticky;top:calc(50svh + 41px - 2.5 * var(--step));align-self:start;width:var(--rail);z-index:2}
+.ab-stops{position:relative;display:grid;justify-items:center}
 .ab-stops::before{content:'';position:absolute;left:50%;inset-block:calc(var(--step)/2);width:1px;background:var(--muted);opacity:.55}
 .ab-stop{position:relative;display:grid;place-items:center;width:44px;height:var(--step);padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
 .ab-stop::before{content:'';width:12px;height:12px;border:1.5px solid currentColor;border-radius:2px;background:var(--bg);transform:rotate(45deg)}
@@ -411,7 +413,6 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
   .ab-stop::before{width:9px;height:9px}
 }
 @media(max-height:340px){
-  .ab-index{top:calc(50svh + 41px)}
   .ab-story{--step:calc((100svh - 82px)/5)}
 }
 .ab-hero{position:relative;overflow:clip;min-height:min(78svh,760px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px clamp(20px,4vw,48px) 10vh}
@@ -936,7 +937,9 @@ function initAbout(a){
  story.className='ab-story';
  story.innerHTML='<nav class="ab-index" aria-label="About sections"><div class="ab-stops"></div></nav>';
  body.prepend(story);
- story.append(...sections);
+ const content=document.createElement('div');
+ content.append(...sections);
+ story.append(content);
  const header=a.querySelector('.dtop');
  const stops=sections.map((section,i)=>{
   const name=section.querySelector('h3')?.textContent||'About us';
