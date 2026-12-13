@@ -22,9 +22,9 @@ Use the plate views to estimate a 48 mm wide bite with a 31 mm crown, tapered sh
 
 ## Peanut Butter Sandwiches
 
-Trace both edges of the intact upper sandwich in screenshot 5. Correct for perspective and use the same coordinates for the crown texture and fork relief. Blend the edges into the corresponding biscuit profiles from screenshot 3. Keep the plate, fingers and lettering outside the texture.
+Run `modeling/peanut.py` in background Blender with the 2786 × 1260 plate image (1), the 989 × 736 side view (6) and an empty output folder after `--`. Run `finish.py` on that folder with a separate destination. Use the fine grain from the plate close-up and the clear side strip from the right biscuit. Keep fingers and backgrounds out of the texture.
 
-Follow Sydney Sollman’s reel for the twin lobes, deep fork impressions and golden almond crumb. Estimate two 10.3 mm biscuits and a 2.6 mm peanut butter seam. Offset the paired biscuits slightly and mirror the photographed surface onto the unseen underside. Model the filling as a separate glossy layer that bulges at the waist.
+Model two overlapping rounds per layer with two perpendicular four-tine presses on each. The 70 mm total length, 11.6 mm biscuit thickness and 2.85 mm filling are estimates based on image 6. Offset the lower pair and let the filling spill slightly at the front join. The photos show different sandwiches, so use them as shape references rather than a calibrated scan.
 
 ## Sweet Potato Brownies
 

@@ -19,7 +19,7 @@ RECIPES = {
     'banana-bread': (.48, .44, .88, 61),
     'sweet-potato-brownies': (.26, .24, .67, 73),
     'apple-fritters': (.6, .33, .33, 53),
-    'peanut-butter-sandwiches': (.32, .24, .87, 70),
+    'peanut-butter-sandwiches': (.18, .11, .68, 70),
     'cinnamon-bites': (.72, .27, .69, 97),
 }
 SOURCE, OUT = map(Path,sys.argv[-2:])
@@ -212,9 +212,13 @@ def run(stem):
         if strength>.4:
             inputs['Subsurface Weight'].default_value = .055
             inputs['Subsurface Scale'].default_value = .0012
+    shaded = set()
     for obj in objects:
         if 'Crust shade' in obj.data.color_attributes:
             for mat in obj.data.materials:
+                if mat in shaded:
+                    continue
+                shaded.add(mat)
                 tree = mat.node_tree
                 shade = tree.nodes.new('ShaderNodeVertexColor')
                 shade.layer_name = 'Crust shade'
