@@ -62,7 +62,9 @@ def sculpt(obj,stem):
         grains = p.reshape(-1,5,3)
         centres = grains[:,:4].mean(axis=1,keepdims=True)
         grains[:] = centres+(grains-centres)*rng.uniform(.55,1.38,(len(grains),1,3))
-    p = warp(p,stem)
+    # The chocolate has its own smooth melt contours.
+    if not obj.name.startswith('Chocolate chunk '):
+        p = warp(p,stem)
     if oat:
         p = (p-[0,0,9.38])[:,[0,2,1]]*[1,-1,1]
     else:
@@ -105,6 +107,8 @@ def sculpt(obj,stem):
         modifier.keep_sharp = True
         modifier.weight = 19
     for key in ('edge','chip','centre'):
+        if key=='chip' and stem=='chocolate-chip-cookies':
+            continue
         if key in obj:
             pins = np.array(obj[key]).reshape(-1,3)
             q = warp(pins[:,[0,2,1]]*[1000,-1000,1000],stem)

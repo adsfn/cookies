@@ -47,6 +47,14 @@ def chunk_distance(u,v,poly):
     return np.minimum.reduce(sides)
 
 
+def pocket(u,v,k):
+    d = chunk_distance(u,v,chunks[k])
+    if k==2:
+        # The front sliver sits partly under a fold of dough.
+        d -= 5+9*np.exp(-((u-389)/11)**2)+2*model.noise(u-cx,cy-v,8,17)
+    return d
+
+
 def bake():
     # Photo 2 resolves the lower fissures. Register by the ends of the chunks
     # and the baked rim, fading before the shadow from the cookie stacked on top.
@@ -108,15 +116,11 @@ for j in range(rings+1):
     X,Y = x+extra*np.cos(a),y+extra*np.sin(a)
     z += (1-.75*np.sin(arc)**2)*sample(height[:,:,None],(.5+X/span)*767,(.5+Y/span)*767)[:,0]
     z += .2*model.noise(x,y,13,9)
-    for k,poly in enumerate(chunks):
-        d = chunk_distance(u,v,poly)
-        # A raised, slightly tilted top plane with softened corners and
-        # a recessed perimeter where the melted chocolate meets the dough.
-        centre = np.mean(poly,axis=0)
-        cap = [14.2,13.9,11.6][k]+[.013,-.009,.006][k]*(u-centre[0])-.009*(v-centre[1])
-        cap += .25*np.tanh(d/8)+.06*model.noise(x,y,12,1)
-        t = np.clip((d+3)/10,0,1)
-        z += (cap-z)*t*t*(3-2*t)-.56*np.exp(-((d+2)/3)**2)
+    for k in range(len(chunks)):
+        d = pocket(u,v,k)
+        # Sink a pocket beneath each piece, keeping the lip of baked dough.
+        t = np.clip((d+3)/9,0,1)
+        z += (8.6-z)*t*t*(3-2*t)-.38*np.exp(-((d+2)/3)**2)
     shell.ring(list(zip(mm*x,mm*y,z)))
     uv.extend(zip(.5+X/span,.5+Y/span))
 for arc in np.linspace(0,np.pi/2,17)[1:]:
@@ -132,7 +136,7 @@ group = bpy.data.collections.new('Chocolate chip cookies')
 scene.collection.children.link(group)
 obj = shell.object('Cracked crown',group,model.material('Golden crumb',(1,1,1),.73,[image]))
 mesh = obj.data
-mesh.materials.append(model.material('Dark chocolate',(1,1,1),.46,[image]))
+mesh.materials.append(model.material('Melted seam',(.044,.012,.008),.36))
 mesh.materials.append(model.material('Toasted foot',(.23,.092,.027),.73))
 ids = np.empty(len(mesh.loops),'i')
 mesh.loops.foreach_get('vertex_index',ids)
@@ -140,22 +144,65 @@ coords = np.array(uv,'f')[ids]
 mesh.uv_layers.new(name='Board projection').data.foreach_set('uv',coords.ravel())
 x,y = (coords.reshape(-1,3,2).mean(axis=1).T-.5)*span
 slots = np.zeros(len(x),'i')
-for poly in chunks:
-    slots[chunk_distance(cx+x,cy-y,poly)>0]=1
+for k in range(len(chunks)):
+    slots[pocket(cx+x,cy-y,k)>0]=1
 slots[5*rings*rings:]=0
 slots[-5*rings:]=2
 mesh.polygons.foreach_set('material_index',slots)
 mesh.update()
 
 
-def pin(x,y):
-    hit,p,_,_ = obj.ray_cast((mm*x*.001,mm*y*.001,.04),(0,0,-1))
+chocolate = model.material('Dark chocolate',(.062,.019,.012),.275)
+
+
+def chunk(k,poly):
+    # Round the traced corners and space samples evenly along the perimeter.
+    path = (np.array(poly)-[cx,cy])*[mm,-mm]
+    ox,oy = path.mean(axis=0)
+    path -= [ox,oy]
+    for _ in range(4):
+        delta = .21*(np.roll(path,-1,axis=0)-path)
+        path = np.stack([path+delta,np.roll(path,-1,axis=0)-delta],axis=1).reshape(-1,2)
+    path = np.vstack([path,path[0]])
+    length = np.r_[0,np.cumsum(np.linalg.norm(np.diff(path,axis=0),axis=1))]
+    level,tx,ty = [(14.35,.072,.055),(13.85,-.085,.024),(11.15,.036,.145)][k]
+    part = model.Shell()
+
+    def ring(r,drop,count=96):
+        s = np.arange(count)*length[-1]/count
+        dx,dy = [r*np.interp(s,length,col) for col in path.T]
+        spread = .035*model.noise(dx,dy,2.7,7+k)
+        x,y = ox+dx*(1+spread),oy+dy*(1+spread)
+        z = level+tx*dx+ty*dy-.43*r*r-drop
+        z += .18*model.noise(x,y,4,13+k)+.048*model.noise(x,y,1.35,21+k)
+        z += .012*np.sin(6*(dy+.31*dx)+np.cos(dx)+.8*np.sin(dy)) * np.exp(-((dx-2)/4)**2)
+        part.ring(list(zip(x,y,z)))
+
+    # Soft crown, curved bevel and a spread of melted chocolate inside the lip.
+    for j in range(25):
+        ring(.81*j/24,0,max(1,4*j))
+    for a in np.linspace(0,np.pi/2,10)[1:]:
+        ring(.81+.19*np.sin(a),1.32*(1-np.cos(a)))
+    ring(1.015,2)
+    ring(1.065,2.7)
+    ring(1.075,3.4)
+    ring(.89,5)
+    part.ring([(ox,oy,5)])
+    return part.object('Chocolate chunk '+str(k),group,chocolate)
+
+
+pieces = [chunk(k,poly) for k,poly in enumerate(chunks)]
+
+
+def pin(x,y,surface=obj):
+    hit,p,_,_ = surface.ray_cast((mm*x*.001,mm*y*.001,.04),(0,0,-1))
     assert hit
     return [p.x,p.z,-p.y]
 
 
 obj['centre'] = pin(0,0)
 obj['edge'] = [v for a in np.arange(24)*np.pi/12 for v in pin(149*np.cos(a),149*np.sin(a))]
-obj['chip'] = [v for poly in chunks for x,y in [np.mean(poly,axis=0)] for v in pin(x-cx,cy-y)]
+obj['chip'] = [v for poly,part in zip(chunks,pieces) for x,y in [np.mean(poly,axis=0)]
+               for v in pin(x-cx,cy-y,part)]
 bpy.ops.export_scene.gltf(filepath=str(out/'chocolate-chip-cookies.glb'),export_format='GLB',
                           export_normals=False,export_extras=True,export_yup=True)
