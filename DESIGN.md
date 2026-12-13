@@ -181,7 +181,7 @@ A warm, low-saturation bakery base with six fruit- and spice-derived accents, on
 ### Secondary: the cookie accents
 Each recipe defines an accent (`a` in the recipe data). It drives `--acc` on the landing glow and `--dacc` on the recipe page, and it fills that cookie's card under "More cookies".
 - **Oat Gold** (accent-oat-date): Oat & Date. It is also the default `--acc` before any cookie is chosen, so it shows on About and in link underlines.
-- **Brown Butter** (accent-brown-butter-banana-bread): Brown Butter Banana Bread.
+- **Brown Butter** (accent-brown-butter-banana-bread): Brown Butter Banana Cookie.
 - **Cacao Clay** (accent-sweet-potato-brownies): Sweet Potato Brownies.
 - **Apple Amber** (accent-glazed-apple-fritters): Glazed Apple Fritters.
 - **Maple Gold** (accent-peanut-butter-sandwiches): Peanut Butter Sandwiches.

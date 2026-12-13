@@ -314,7 +314,7 @@ def build(master,images):
           material('Chocolate',(.062,.014,.009),.305,master=master),
           material('Salt',(.84,.79,.71),.34,master=master)]
     shell=dough(MASTER_RINGS if master else WEB_RINGS,master)
-    body=shell.object('Brown Butter Banana Bread',groups[0],mats[0],True)
+    body=shell.object('Brown Butter Banana Cookie',groups[0],mats[0],True)
     pins=pieces(groups,mats)
     if not master:
         def local(p):

@@ -801,7 +801,7 @@ function pastryLights(scene){
 }
 const C=[
 {n:"Chocolate Chip Cookies",t:"Crisp edges, soft centres",d:"A small batch of golden cookies with a crackled rim and generous pockets of melted dark chocolate.",p:["Dark chocolate","Small batch"],b:"#cc8a49",c:"#472619",a:"#eda959"},
-{n:"Brown Butter Banana Bread",t:"Soft banana crumb, melted chocolate",d:"Browned butter gives these banana bread cookies a toasted, nutty edge. A few flakes of sea salt finish each one.",p:["Almond flour","Maple syrup"],b:"#dbab67",c:"#472519",a:"#f0c98a"},
+{n:"Brown Butter Banana Cookie",t:"Soft banana crumb, melted chocolate",d:"Browned butter gives these banana cookies a toasted, nutty edge. A few flakes of sea salt finish each one.",p:["Almond flour","Maple syrup"],b:"#dbab67",c:"#472519",a:"#f0c98a"},
 {n:"Sweet Potato Brownies",t:"A soft centre under a thin cacao crust",d:"Mashed sweet potato keeps each square moist. Dark chocolate melts into the top, finished with flakes of sea salt.",p:["Oat flour","Dark chocolate"],b:"#7a4b33",c:"#3a2118",a:"#b9825c"},
 {n:"Glazed Apple Fritters",t:"Cinnamon apples in every fold",d:"Greek yogurt dough, air-fried until golden and dipped in vanilla glaze.",p:["Air fryer","Nut-free"],b:"#cc834b",c:"#f7ddbf",a:"#f2a65a"},
 {n:"Peanut Butter Sandwiches",t:"Three ingredients, two golden layers",d:"Fork-pressed almond flour cookies with a creamy peanut butter filling and a hint of maple.",p:["Vegan","Almond flour"],b:"#d69856",c:"#a75924",a:"#efb572"},
@@ -1085,6 +1085,7 @@ const swList=(x,s)=>x.r.w.map(a=>`<div class='fu in'><span>Instead of</span><b>$
 const swLbl=s=>s===1?'':' · '+(s<1?'½':s+'×')+' batch';
 /* tick-off state per recipe, kept on this device so a baker can leave and come back */
 let TKS={};try{TKS=JSON.parse(localStorage.getItem('crumb-ticks'))||{}}catch(e){}
+if(TKS['brown-butter-banana-bread']&&!TKS['brown-butter-banana-cookie'])TKS['brown-butter-banana-cookie']=TKS['brown-butter-banana-bread'];
 const tkR=()=>{const s=dOpen>-1?sl(C[dOpen].n):'_';return TKS[s]||(TKS[s]={i:[],m:[]})};
 const tkHas=(t,j)=>dOpen>-1&&tkR()[t].includes(j);
 const tkAny=()=>{const r=tkR();return r.i.length+r.m.length>0};
@@ -1546,7 +1547,7 @@ function route(){
  if(location.hash==='#coconut-lime')history.replaceState(null,'','#peanut-butter-sandwiches');
  if(location.hash==='#dark-cacao')history.replaceState(null,'','#sweet-potato-brownies');
  if(location.hash==='#pumpkin-spice')history.replaceState(null,'','#glazed-apple-fritters');
- if(location.hash==='#almond-butter')history.replaceState(null,'','#brown-butter-banana-bread');
+ if(['#almond-butter','#brown-butter-banana-bread'].includes(location.hash))history.replaceState(null,'','#brown-butter-banana-cookie');
  const h=location.hash.slice(1),i=C.findIndex(c=>sl(c.n)===h),wasD=dOpen,wasA=aOpen;if(CK>-1&&i!==dOpen)ckClose(true);if(i>-1){if(i!==dOpen)openD(i)}else if(dOpen>-1){dOpen=-1;wake();$('detail').classList.remove('open');$('detail').setAttribute('aria-hidden','true');lock(false)}
  const ab=h==='about';if(ab!==aOpen){aOpen=ab;const a=$('about');a.classList.toggle('open',ab);a.setAttribute('aria-hidden',String(!ab));if(ab){if(!$('abody').firstChild)initAbout(a);a.scrollTop=0;aReveal(a)}else wake()}
  const wasList=listOpen;

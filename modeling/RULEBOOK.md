@@ -38,7 +38,7 @@ Run `fritter.py` with the original portrait photo 5 and a clean output folder. P
 
 Trace the right-hand fritter in the middle row of photo 5. Use photos 1–4 for the folded sides and estimate a 90 mm width and 35 mm crown. Keep the exposed apple pockets, uneven lobes and pale glaze bead. Project only the pastry onto the facets. Give the glaze a tighter reflection than the base. Reconstruct the hidden underside with an inset, toasted foot. Keep the web guide points on the edge, centre and apple pieces.
 
-## Brown Butter Banana Bread
+## Brown Butter Banana Cookie
 
 Build a whole, hand-scooped cookie for the second slot in Crumb & Co. Use the first screenshot for its outline and the fourth for scale. Use the second for the low shoulder and raised centre. The third, fifth and sixth show how chocolate, salt and moist crumb meet. Keep the cookie intact, with the interior visible only through fissures.
 
