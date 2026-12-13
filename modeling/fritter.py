@@ -63,6 +63,8 @@ def glaze_layer(x,y,rgb):
     crust = srgb*[.68,.595,.615]
     milk = (.43+.46*tone)[...,None]*[1,.95,.965]
     colour = crust+(milk-crust)*film[...,None]
+    # Restore half the original photo's warmth without changing the gloss map.
+    colour = .5*(colour+srgb)
     return np.clip(colour,0,1)**2.2,film,film*(.64+.36*pool)
 
 
