@@ -54,10 +54,16 @@ main{display:contents}
 .item svg{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(59,36,24,.25))}
 .info{padding:8px clamp(20px,4vw,48px) 28px;text-align:center;max-width:620px;margin:0 auto;width:100%}
 /* Share one grid cell so wrapped recipe names never resize the carousel. */
-.info-body{display:grid;transition:opacity .18s ease,transform .18s ease}
+.info-body{display:grid}
 .info-body>div{grid-area:1/1;min-width:0;align-self:center}
 .info-body>[aria-hidden="true"]{visibility:hidden}
-.info-body.out{opacity:0;transform:translateY(8px)}
+@media(prefers-reduced-motion:no-preference){
+  .info-body>[aria-hidden="true"]{opacity:0;transform:translateY(-6px);transition:opacity .12s,transform .12s,visibility 0s .12s}
+  .info-body>[aria-hidden="false"]>*{animation:captionRise .4s cubic-bezier(.2,.75,.25,1) .09s backwards}
+  .info-body>[aria-hidden="false"] .tag{animation-delay:.14s}
+  .info-body>[aria-hidden="false"] .pills{animation-delay:.18s}
+  @keyframes captionRise{from{opacity:0;transform:translateY(12px)}}
+}
 h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:0 0 6px}
 .tag{margin:0 0 10px;color:var(--muted);font-size:1.05rem}
 .desc{margin:0 auto 14px;line-height:1.5}
@@ -358,7 +364,7 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
   .dr{max-width:none}
 }
 .stage canvas.gl3d:not(.glb){-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 calc(var(--r0,9999px)*(1 - var(--m,0)*.25)),transparent calc(var(--r1,9999px)*(1 - var(--m,0)*.12)));mask-image:radial-gradient(circle at 50% 50%,#000 calc(var(--r0,9999px)*(1 - var(--m,0)*.25)),transparent calc(var(--r1,9999px)*(1 - var(--m,0)*.12)))}
-.stage canvas.glb{filter:blur(.8px)}
+.stage canvas.glb{filter:blur(1.6px);mask-image:radial-gradient(circle,#0000 0 var(--core,0px),#000 var(--edge,0px))}
 .rh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .rh h4{margin:0!important}
 .sc{display:inline-flex;gap:4px;border:1px solid var(--line);border-radius:99px}
@@ -816,7 +822,7 @@ function svg(k,i){
     o+=`<rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s*.8}" rx="3" fill="${k.c}" transform="rotate(${r()*180} ${x} ${y})"/>`}
   return o+'</svg>'}
 const track=$("track"),items=C.map((k,i)=>{const e=document.createElement("div");e.className="item";e.id="opt"+i;e.setAttribute("role","option");e.setAttribute("aria-label",k.n);e.innerHTML=svg(k,i);track.appendChild(e);return e});
-let pos=0,vel=0,target=null,drag=false,lx=0,moved=0,sp=220,active=-1,lt=0;
+let pos=0,vel=0,target=null,drag=false,dragStart=0,lx=0,moved=0,sp=220,active=-1,lt=0;
 let IW=200,R=null,SC=null,CAM=null,M=[],MX=-1e4,MY=-1e4,hov=-1,PX=0,PY=0,CO=matchMedia("(pointer:coarse)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches,T0=matchMedia("(prefers-reduced-motion:reduce)").matches?-1e5:performance.now()+1100;
 let BL=null,BX=null,FB=0;
 if(window.THREE){try{
@@ -967,7 +973,9 @@ function size(){const stg=$("stage"),h=stg.clientHeight,br=stg.getBoundingClient
   sp=Math.min(1.08*Math.max(s0,iw*1.32),SW*.47+iw*.48);
   items.forEach(e=>e.style.setProperty("--w",iw+"px"));
   GLW.style.top=(h/2)+"px";IW=iw;
-  if(R){const sw=SW;R.setSize(sw,h,false);CAM.left=-sw/2;CAM.right=sw/2;CAM.top=h/2;CAM.bottom=-h/2;CAM.updateProjectionMatrix();if(BL){BL.width=Math.max(1,R.domElement.width>>1);BL.height=Math.max(1,R.domElement.height>>1);R.domElement.style.setProperty('--r0',(iw*.75)+'px');R.domElement.style.setProperty('--r1',(iw*1.5)+'px')}}
+  if(R){const sw=SW;R.setSize(sw,h,false);CAM.left=-sw/2;CAM.right=sw/2;CAM.top=h/2;CAM.bottom=-h/2;CAM.updateProjectionMatrix();if(BL){BL.width=Math.max(1,R.domElement.width>>1);BL.height=Math.max(1,R.domElement.height>>1);R.domElement.style.setProperty('--r0',(iw*.72)+'px');R.domElement.style.setProperty('--r1',(iw*1.23)+'px');
+    // Keep the blurred copy out of the centre so the featured dessert has a clean silhouette.
+    BL.style.setProperty('--core',(iw*.48)+'px');BL.style.setProperty('--edge',(iw*.72)+'px')}}
   GLW.style.width=(iw*1.4)+"px"}
 /* idle motion: the front cookie floats (desktop) / spins (phones) for a while after the last interaction,
    then eases to a stop so the page stops redrawing and saves battery. Any touch, click, key or scroll wakes it. */
@@ -980,22 +988,34 @@ function render(){
     const ie=Math.min(1,Math.max(0,((performance.now()-T0)/1000-ad*.12)/1.2)),ee=1-Math.pow(1-ie,4),ax=d*sp,ay=(i%2?12:-12)*Math.min(ad,1),T=11*Math.PI/180,x=ax*Math.cos(T)-ay*Math.sin(T),y=ax*Math.sin(T)+ay*Math.cos(T)+(1-ee)*(SH*.45),rot=11+d*3+(i%2?5:-5)*Math.min(ad,1)+(1-ee)*(d<0?-20:20),sc=Math.max(.5,1.2-ad*.25)*(.75+.25*ee);
     if(!R){e.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rot}deg) scale(${sc})`;
     e.style.opacity=1-Math.max(0,ad-2.5)*.6;
-    e.style.filter=`blur(${Math.min(ad,2.5)*1.1}px) brightness(${1-Math.min(ad,2.5)*.12})`;
+    e.style.filter=`blur(${Math.min(ad,2.5)*1.7}px) brightness(${1-Math.min(ad,2.5)*.12})`;
     e.style.zIndex=100-Math.round(ad*10)}const sel=ad<.5;if(e._s!==sel){e._s=sel;e.setAttribute("aria-selected",sel)}
-    if(R){const q=M[i],w=Math.max(0,1-ad*2)*IA,bob=Math.sin(TT*1.3+i)*6*w;q.o.position.set(x+PX*sc*8,-(y+PY*sc*5+bob),0);q.o.rotation.z=-rot*Math.PI/180+Math.sin(TT*.9+i)*.035*w;q.o.rotation.y=-d*.4+PX*.12;q.o.rotation.x=-PY*.07;q.o.scale.setScalar(IW/2*sc);const hv=!drag&&i===HOV;if(hv){q.s+=.003*DT;hov=i}else if(!drag&&w>0)q.s+=(CO?.003:.0012)*DT*w;q.cx=x+PX*sc*8;q.cy=y+PY*sc*5;q.r=IW/2*sc;q.h+=((hv?1:0)-q.h)*ease(.12,DT);q.o.scale.setScalar(IW/2*sc*(1+.05*q.h));q.m.rotation.y=q.s;{const f=1-Math.min(ad,2.5)*.14;(q.mats||[q.mat]).forEach(m=>m.color.setHex(m.userData.b??0xffffff).multiplyScalar(f))}}});
+    if(R){
+      const q=M[i],focus=1-sm(Math.min(1,ad)),w=IA*focus;
+      const bob=Math.sin(TT*1.05+i)*Math.min(7,IW*.017)*w;
+      q.cx=x+PX*sc*8;q.cy=y+PY*sc*5+bob;q.r=IW/2*sc;
+      q.o.position.set(q.cx,-q.cy,0);
+      q.o.rotation.z=-rot*Math.PI/180+Math.sin(TT*.78+i)*.04*w;
+      q.o.rotation.y=-d*.4+PX*.12;
+      q.o.rotation.x=-PY*.07+Math.sin(TT*.68+i)*.035*w;
+      const hv=!drag&&i===HOV;
+      if(hv)hov=i;
+      q.h+=((hv&&!RM?1:0)-q.h)*ease(.1,DT);
+      q.o.scale.setScalar(q.r*(1+.04*q.h));
+      q.s+=(.001*w+.0018*q.h)*DT;
+      q.m.rotation.y=q.s;
+      const f=1-Math.min(ad,2.5)*.14;
+      (q.mats||[q.mat]).forEach(m=>m.color.setHex(m.userData.b??0xffffff).multiplyScalar(f))
+    }
+  });
   if(R&&dOpen<0){R.render(SC,CAM);if(BX){BX.clearRect(0,0,BL.width,BL.height);if(R.domElement.width&&R.domElement.height)BX.drawImage(R.domElement,0,0,BL.width,BL.height)}}const a=((Math.round(target??pos)%n)+n)%n;if(a!==active){active=a;show(a)}}
 const captions=$("info");
 captions.innerHTML=C.map(k=>`<div aria-hidden="true"><h1>${k.n}</h1><p class="tag">${k.t}</p><div class="pills">${k.p.map(t=>`<span>${t}</span>`).join("")}</div></div>`).join("");
-let captionTimer;
-function show(a){const k=C[a];$("stage").setAttribute("aria-activedescendant","opt"+a);captions.classList.add("out");
-  clearTimeout(captionTimer);
-  captionTimer=setTimeout(()=>{
-    Array.from(captions.children).forEach((el,i)=>el.setAttribute("aria-hidden",i!==a));
-    captions.classList.remove("out")
-  },120);
+function show(a){const k=C[a];$("stage").setAttribute("aria-activedescendant","opt"+a);
+  Array.from(captions.children).forEach((el,i)=>el.setAttribute("aria-hidden",i!==a));
   GLW.style.background=k.a;$("count").textContent=String(a+1).padStart(2,"0")+" / "+String(n).padStart(2,"0")}
-function go(i){wake();vel=0;target=pos+wrap(i-pos)}
-function step(s){go(Math.round(target??pos)+s)}
+function go(i){wake();target=pos+wrap(i-pos)}
+function step(s){wake();target=Math.round(target??pos)+s}
 let HOV=-1,RC=null;
 function par(test){const on=MX>-1e3&&dOpen<0,cl=v=>Math.max(-1,Math.min(1,v));
  if(!RM){const tx=on?cl((MX/SW-.5)*2):0,ty=on?cl((MY/SH-.5)*2):0;PX+=(tx-PX)*ease(.06,DT);PY+=(ty-PY)*ease(.06,DT);if(Math.abs(tx-PX)<1e-4)PX=tx;if(Math.abs(ty-PY)<1e-4)PY=ty;if(PX!==LS.px||PY!==LS.py)GLW.style.translate=(-PX*9)+"px "+(-PY*6)+"px"}
@@ -1019,31 +1039,59 @@ function updTip(){
 function loop(){
   wheelFrame=0;DT=clk(WC);
   if(dOpen>-1||aOpen||listOpen){NEED=2;WC.t=0;if(tipH!==-1){tipH=-1;hov=-1;$("tip").classList.remove("on")}return}
-  {const now=performance.now(),tg=RM||drag?0:(now-LA<IDLE_MS?1:0);IA+=(tg-IA)*ease(tg>IA?.05:.02,DT);if(Math.abs(tg-IA)<.002)IA=tg;TT=now/1000}
+  {const now=performance.now(),tg=RM||drag?0:(now-LA<IDLE_MS?1:0);IA+=(tg-IA)*ease(tg>IA?.05:.02,DT);if(Math.abs(tg-IA)<.002)IA=tg;TT+=DT/60}
   if(!drag){
-    if(Math.abs(vel)>.012){pos+=vel*DT;vel*=Math.pow(Math.abs(vel)>.08?.985:.96,DT);target=null;sv=vel*60}
-    else{vel=0;if(target===null)target=Math.round(pos);
-      /* spring settle: slightly under-damped so the wheel lands with a tiny overshoot */
-      let t=DT/60;while(t>0){const h=Math.min(t,1/120);sv+=(85*(target-pos)-13.4*sv)*h;pos+=sv*h;t-=h}
-      if(Math.abs(target-pos)<.0005&&Math.abs(sv)<.003){pos=target;sv=0}}}
-  else sv=0;
+    if(target===null)target=Math.round(pos);
+    // Near-critical spring, with small steps for slow frames.
+    if(!RM){
+      let t=DT/60;
+      while(t>0){const h=Math.min(t,1/120);sv+=(135*(target-pos)-20*sv)*h;pos+=sv*h;t-=h}
+    }
+    if(RM||Math.abs(target-pos)<.0005&&Math.abs(sv)<.003){pos=target;sv=0}
+  }else sv=0;
   const mm=MX!==LS.mx||MY!==LS.my,pm=pos!==LS.p,hp=hov;par(mm||pm);
-  const busy=NEED>0||pm||PX!==LS.px||PY!==LS.py||performance.now()<T0+1800||(HOV>-1&&!drag)||IA>0||M.some(q=>q.h>.001&&q.h<.999);
-  if(busy){hov=-1;render();if(NEED)NEED--}else hov=-1;
+  const busy=NEED>0||pm||PX!==LS.px||PY!==LS.py||performance.now()<T0+1800||HOV!==hp||IA>0||M.some(q=>q.h>.001&&q.h<.999);
+  if(busy){hov=-1;render();if(NEED)NEED--}
   if(mm||hov!==hp||hov>-1)updTip();
-  if(BL&&R){const s=Math.abs(pos-LS.p)/Math.max(DT,.001),tg=RM||!(s>0)?0:Math.min(1,s*14);FB+=(tg-FB)*ease(tg>FB?.35:.1,DT);if(Math.abs(tg-FB)<.004)FB=tg;if(FB!==LS.fb){LS.fb=FB;BL.style.filter='blur('+(.8+FB*2).toFixed(2)+'px)';R.domElement.style.setProperty('--m',FB.toFixed(3))}}
+  if(BL&&R){const s=Math.abs(pos-LS.p)/Math.max(DT,.001),tg=RM||!(s>0)?0:Math.min(1,s*14);FB+=(tg-FB)*ease(tg>FB?.35:.1,DT);if(Math.abs(tg-FB)<.004)FB=tg;if(FB!==LS.fb){LS.fb=FB;BL.style.filter='blur('+(1.6+FB*1.2).toFixed(2)+'px)';R.domElement.style.setProperty('--m',FB.toFixed(3))}}
   LS.p=pos;LS.px=PX;LS.py=PY;LS.mx=MX;LS.my=MY;
-  if(busy||mm||FB>0||vel||sv||drag||target!==pos)queueWheel();
+  if(busy||mm||FB>0||sv||drag||target!==pos)queueWheel();
   else WC.t=0}
 const st=$("stage");
-st.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;moved=0;vel=0;target=null;st.setPointerCapture(e.pointerId)});
-st.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx;lx=e.clientX;moved+=Math.abs(dx);pos-=dx/sp;vel=Math.max(-.4,Math.min(.4,-dx/sp));lt=performance.now()});
-/* a fling lands on the next cookie in its direction, never two or three further on */
-const end=e=>{if(!drag)return;drag=false;if(performance.now()-lt>90)vel=0;if(vel){const d=Math.sign(vel);target=d>0?Math.floor(pos+.15)+1:Math.ceil(pos-.15)-1;sv=vel*30;vel=0}if(moved<6){const i=R?hit(e.clientX-SL,e.clientY-STP):items.indexOf(document.elementFromPoint(e.clientX,e.clientY)?.closest(".item"));if(i>-1){if(i===active)location.hash=sl(C[i].n);else go(i)}}};
-st.addEventListener("pointerup",end);st.addEventListener("pointercancel",()=>{drag=false});
-let wt=0;st.addEventListener("wheel",e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,a=Math.abs(d),s=Math.sign(d),now=performance.now(),dt=now-wt;if(a<1)return;wt=now;
- if(dt>200){go(Math.round(target??pos)+s)}
- else if(a>=30){target=null;vel=Math.max(-.6,Math.min(.6,vel+s*Math.min(a,120)*.0004))}},{passive:true});
+st.addEventListener("pointerdown",e=>{
+  drag=true;dragStart=Math.round(pos);lx=e.clientX;lt=e.timeStamp;moved=vel=sv=0;target=null;st.setPointerCapture(e.pointerId)
+});
+st.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-lx,dt=Math.max(1,e.timeStamp-lt);
+  lx=e.clientX;lt=e.timeStamp;moved+=Math.abs(dx);pos-=dx/sp;
+  // Measure recipes per second so flicks feel the same at different event rates.
+  vel+=(-dx/sp*1000/dt-vel)*(1-Math.exp(-dt/45))
+});
+st.addEventListener("pointerup",e=>{
+  if(!drag)return;
+  drag=false;wake();
+  if(moved<6){
+    const i=R?hit(e.clientX-SL,e.clientY-STP):items.indexOf(document.elementFromPoint(e.clientX,e.clientY)?.closest(".item"));
+    if(i>-1){if(i===active)location.hash=sl(C[i].n);else go(i)}
+    return
+  }
+  sv=Math.max(-4,Math.min(4,vel))*Math.exp(-(e.timeStamp-lt)/55);
+  // A flick can advance one recipe. Longer drags follow the actual distance.
+  target=Math.abs(pos-dragStart)>1?Math.round(pos):Math.round(pos+sv*.1)
+});
+st.addEventListener("pointercancel",()=>{drag=false;wake()});
+let wt=-Infinity,wheelDir=0,lastStep=-Infinity;
+st.addEventListener("wheel",e=>{
+  if(drag||e.ctrlKey)return;
+  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,s=Math.sign(d),now=e.timeStamp;
+  if(Math.abs(d)<1)return;
+  // Ignore the inertial tail of a swipe, but respond immediately to a reversal.
+  if(now-wt>150||s!==wheelDir||now-lastStep>260&&(e.deltaMode||Math.abs(d)>=30)){
+    step(s);lastStep=now;wheelDir=s
+  }
+  wt=now
+},{passive:true});
 st.addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);if(e.key==="Enter")location.hash=sl(C[active].n)});
 addEventListener("pointermove",e=>{if(e.pointerType==="touch"){MX=MY=-1e4;return}MX=e.clientX-SL;MY=e.clientY-STP});document.documentElement.addEventListener("pointerleave",()=>{MX=MY=-1e4;queueWheel()});
 $("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
