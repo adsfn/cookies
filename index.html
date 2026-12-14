@@ -125,7 +125,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
   #detail.connected .dl,#detail.connected .dr{animation-delay:.42s;animation-duration:.6s}
   /* Have the carousel ready beneath the recipe before the final crossfade. */
   body:has(#detail.returning) #stage{transition:none}
-  #detail.returning:not(.open){pointer-events:none;transform:none;opacity:0;transition:opacity .14s ease-in-out .32s,visibility 0s .46s}
+  #detail.returning:not(.open){pointer-events:none;transform:none;opacity:0;transition:opacity .18s ease-in-out .4s,visibility 0s .58s}
   #detail.returning :is(.dtop,.dl,.dr,h2,#jr){opacity:0!important;transition:opacity .18s}
   body.dopen:has(#detail.connected.open) #stage :is(canvas,.glow){visibility:hidden}
 }
@@ -1092,6 +1092,7 @@ function updTip(){
 }
 function loop(){
   wheelFrame=0;DT=clk(WC);
+  if(flight?.playState==='running'&&$('detail').classList.contains('returning')){WC.t=0;return}
   if(dOpen>-1||aOpen||listOpen){NEED=2;WC.t=0;if(tipH!==-1){tipH=-1;hov=-1;$("tip").classList.remove("on")}return}
   {const now=performance.now(),tg=RM||drag?0:(now-LA<IDLE_MS?1:0);IA+=(tg-IA)*ease(tg>IA?.05:.02,DT);if(Math.abs(tg-IA)<.002)IA=tg;TT+=DT/60}
   if(coast){
@@ -1549,6 +1550,20 @@ function featuredCard(x,item){
 // Match the carousel's screen-space model to the detail camera, including
 // the parent's responsive scale. Animate only the canvas so scrolling stays live.
 let flight,discFlight;
+// Rotate the returning 3D model into the carousel pose before the crossfade.
+// The detail view can still have a pointer tilt when the back arrow is pressed.
+function alignReturn(q,animation){
+ const {g,t}=dObj,rotation=g.quaternion.clone(),tilt=t.rotation.x;
+ function frame(){
+  if(flight!==animation||animation.playState!=='running')return;
+  const progress=1-animation.effect.getComputedTiming().progress;
+  g.quaternion.copy(rotation).slerp(q.o.quaternion,progress);
+  t.rotation.x=tilt+(.8-tilt)*progress;
+  DR.render(DM,DK);
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
 function moveDessert(i,returning=false){
  const q=M[i],dc=$('dc'),canvas=DR.domElement;
  flight?.cancel();discFlight?.cancel();
@@ -1558,10 +1573,10 @@ function moveDessert(i,returning=false){
  const dx=stage.left+stage.width/2+q.cx-rect.left-rect.width/2;
  const dy=stage.top+stage.height/2+q.cy-rect.top-rect.height/2;
  const scale=q.o.scale.x*(DK.right-DK.left)/rect.width;
- const start=`translate(${dx/parentScale}px,${dy/parentScale}px) rotate(${-q.o.rotation.z}rad) scale(${scale})`;
- const timing={
-   direction:returning?'reverse':'normal',duration:returning?460:720,easing:'cubic-bezier(.65,0,.22,1)'
- };
+ const start=`translate(${dx/parentScale}px,${dy/parentScale}px) rotate(${returning?0:-q.o.rotation.z}rad) scale(${scale})`;
+ const timing=returning
+   ?{direction:'reverse',duration:580,easing:'cubic-bezier(.8,0,.65,1)',fill:'forwards'}
+   :{duration:720,easing:'cubic-bezier(.65,0,.22,1)'};
  flight=canvas.animate([{transform:start},{transform:'none'}],timing);
  // Match the measured landing circle, including its parallax offset.
  const disc=dc.parentElement.querySelector('.recipe-disc');
@@ -1570,7 +1585,8 @@ function moveDessert(i,returning=false){
  const y=from.top+from.height/2-to.top-to.height/2;
  const origin={transform:`translate(${x}px,${y}px) scale(${from.width/to.width})`,opacity:.4,backgroundColor:getComputedStyle(GLW).backgroundColor};
  discFlight=disc.animate([origin,{transform:'none',opacity:.22}],timing);
- flight.onfinish=()=>{DSCR=1;startDetail()};
+ if(returning)alignReturn(q,flight);
+ flight.onfinish=()=>{if(returning){LS.mx=NaN;wake()}else{DSCR=1;startDetail()}};
 }
 function openD(i){
  const connected=!!(R&&!RM&&Element.prototype.animate&&
@@ -1712,12 +1728,19 @@ function route(){
  const h=location.hash.slice(1),i=C.findIndex(c=>sl(c.n)===h),wasD=dOpen,wasA=aOpen;if(CK>-1&&i!==dOpen)ckClose(true);if(i>-1){if(i!==dOpen)openD(i)}else if(dOpen>-1){
   const de=$('detail');
   const returning=!h&&de.classList.contains('connected')&&de.scrollTop===0&&active===dOpen&&flight?.playState==='finished';
+  dOpen=-1;
   if(returning){
-   M[dOpen].s=dSp;
-   moveDessert(dOpen,true);
+   // Render the destination once. Leave it still until the recipe has faded.
+   const q=M[wasD];
+   q.s=dObj.c.rotation.y;
+   q.h=0;HOV=hov=-1;
+   target=pos=Math.round(pos+wrap(wasD-pos));
+   coast=sv=0;
+   DT=0;render();
+   moveDessert(wasD,true);
   }else{flight?.cancel();discFlight?.cancel()}
   de.classList.toggle('returning',returning);
-  dOpen=-1;wake();de.classList.remove('open');de.setAttribute('aria-hidden','true');lock(false)
+  wake();de.classList.remove('open');de.setAttribute('aria-hidden','true');lock(false)
  }
  const ab=h==='about';if(ab!==aOpen){aOpen=ab;const a=$('about');a.classList.toggle('open',ab);a.setAttribute('aria-hidden',String(!ab));if(ab){if(!$('abody').firstChild)initAbout(a);a.scrollTop=0;aReveal(a)}else wake()}
  const wasList=listOpen;
