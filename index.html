@@ -125,7 +125,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
   #detail.connected .dl,#detail.connected .dr{animation-delay:.42s;animation-duration:.6s}
   #detail.returning:not(.open){pointer-events:none;transform:none;opacity:0;transition:opacity .22s .25s,visibility 0s .47s}
   #detail.returning :is(.dtop,.dl,.dr,h2,#jr){opacity:0!important;transition:opacity .18s}
-  body.dopen:has(#detail.connected.open) #stage canvas{visibility:hidden}
+  body.dopen:has(#detail.connected.open) #stage :is(canvas,.glow){visibility:hidden}
 }
 @keyframes recipeBackdrop{from{background-color:transparent}}
 @media(prefers-reduced-motion:reduce){
@@ -187,7 +187,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .dh{min-height:0;overflow:visible}
 .dst{position:sticky;top:0;overflow:clip}
 .dh::before{content:'';background:var(--dacc);display:none}
-.dst::before{content:'';position:absolute;left:50%;aspect-ratio:1;border-radius:50%;background:var(--dacc)}
+.recipe-disc{pointer-events:none;position:absolute;left:50%;aspect-ratio:1;border-radius:50%;background:var(--dacc)}
 .dh h2{transform:translateY(calc(var(--p,0)*11vh));opacity:1}
 .dl,.dr{translate:0 calc(var(--p,0)*-2vh)}
 .dc{top:57svh;bottom:auto;left:50%}
@@ -195,7 +195,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .detail,.ds{scrollbar-width:none;-ms-overflow-style:none}
 .detail::-webkit-scrollbar,.ds::-webkit-scrollbar{display:none}
 .di{display:none}
-.dst::before{top:57svh;bottom:auto;width:min(94vw,84svh,760px)}
+.recipe-disc{top:57svh;bottom:auto;width:min(94vw,84svh,760px)}
 @keyframes crise{from{translate:0 30%}}
 .sp{position:absolute;top:50%;z-index:2;width:min(34vw,400px);opacity:0;translate:0 -50%}
 .sp.R{right:clamp(24px,6vw,100px)}
@@ -255,7 +255,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .dl,.dr{top:80svh;font:500 clamp(1.1rem,2.2vw,1.9rem)/1.15 Fraunces,Georgia,serif;text-transform:none;letter-spacing:0;color:var(--ink)}
 .dr{max-width:12ch;text-align:right}
 .dst{height:100svh;overflow-y:visible;overflow-x:clip}
-.dst::before{transform:translate(calc(-50% + var(--cx,0)*1vw),calc(-50% + var(--cy,0)*1svh));opacity:calc(.22*var(--cf,1))}
+.recipe-disc{translate:calc(-50% + var(--cx,0)*1vw) calc(-50% + var(--cy,0)*1svh);opacity:calc(.22*var(--cf,1))}
 .dc{animation:crise 1.6s cubic-bezier(.22,1,.36,1) .6s both;transform:translate(calc(-50% + var(--cx,0)*1vw),calc(-50% + var(--cy,0)*1svh)) scale(var(--cs,1));width:min(135vw,960px);pointer-events:none}
 .dtop{align-items:center;background:none;transition:transform .6s cubic-bezier(.22,1,.36,1)}
 .detail.hd .dtop{transform:translateY(-120%)}
@@ -771,12 +771,12 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
 @media(max-height:560px),(max-width:699px) and (max-height:700px){
   .dh{height:auto;margin:0}
   .dst{position:relative;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;row-gap:16px;padding:12px 0 40px;overflow:clip}
-  .dst::before,.dst .lcs{display:none}
+  .dst .lcs{display:none}
   .dst h2,.dst .dl,.dst .dr,.dst .sp{position:static;opacity:1!important;transform:none!important;translate:none;pointer-events:auto!important}
   .dst h2{grid-column:1/-1;padding:0}
   .dst .dl,.dst .dr{grid-row:2;max-width:none;font-size:min(4vw,1rem);text-align:center}
   .dst .dc{position:relative;grid-column:1/-1;top:auto;left:auto;justify-self:center;width:min(124vw,90svh,760px);transform:none;animation:none;margin-block:max(-13vw,-10svh,-78px)}
-  .dst .dc::before{content:'';position:absolute;inset:15%;background:var(--dacc);opacity:.22;border-radius:50%;z-index:-1}
+  .dst .recipe-disc{grid-area:3/1/4/-1;place-self:center;inset:auto;translate:none;width:min(96vw,66svh,540px);opacity:.22}
   .dst .sp{grid-column:1/-1;width:min(88vw,560px);justify-self:center;text-align:left;padding-top:16px;border-top:1px solid var(--line)}
   .dst .s3 .lcn{display:none}
   .dst .s3.pin ol li{padding-left:0;text-indent:0}
@@ -790,6 +790,7 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
   .dst{row-gap:8px;padding-top:4px}
   .dst h2{font-size:min(var(--fs),11svh)}
   .dst .dc{width:82svh}
+  .dst .recipe-disc{width:min(96vw,60svh)}
 }
 @media(min-width:700px) and (min-height:561px){
   .ig li{font-size:clamp(1.45rem,min(3.6vw,4svh),3rem)}
@@ -1545,10 +1546,10 @@ function featuredCard(x,item){
 }
 // Match the carousel's screen-space model to the detail camera, including
 // the parent's responsive scale. Animate only the canvas so scrolling stays live.
-let flight;
+let flight,discFlight;
 function moveDessert(i,returning=false){
  const q=M[i],dc=$('dc'),canvas=DR.domElement;
- flight?.cancel();
+ flight?.cancel();discFlight?.cancel();
  const rect=dc.getBoundingClientRect(),stage=st.getBoundingClientRect();
  if(!rect.width||!q.o.scale.x)return;
  const parentScale=rect.width/dc.offsetWidth;
@@ -1556,19 +1557,27 @@ function moveDessert(i,returning=false){
  const dy=stage.top+stage.height/2+q.cy-rect.top-rect.height/2;
  const scale=q.o.scale.x*(DK.right-DK.left)/rect.width;
  const start=`translate(${dx/parentScale}px,${dy/parentScale}px) rotate(${-q.o.rotation.z}rad) scale(${scale})`;
- flight=canvas.animate([{transform:start},{transform:'none'}],{
+ const timing={
    direction:returning?'reverse':'normal',duration:returning?460:720,easing:'cubic-bezier(.65,0,.22,1)'
- });
+ };
+ flight=canvas.animate([{transform:start},{transform:'none'}],timing);
+ // Match the measured landing circle, including its parallax offset.
+ const disc=dc.parentElement.querySelector('.recipe-disc');
+ const from=GLW.getBoundingClientRect(),to=disc.getBoundingClientRect();
+ const x=from.left+from.width/2-to.left-to.width/2;
+ const y=from.top+from.height/2-to.top-to.height/2;
+ const origin={transform:`translate(${x}px,${y}px) scale(${from.width/to.width})`,opacity:.4,backgroundColor:getComputedStyle(GLW).backgroundColor};
+ discFlight=disc.animate([origin,{transform:'none',opacity:.22}],timing);
  flight.onfinish=()=>{DSCR=1;startDetail()};
 }
 function openD(i){
  const connected=!!(R&&!RM&&Element.prototype.animate&&
    dOpen<0&&!listOpen&&!aOpen&&active===i&&Number.isFinite(M[i].cx)&&document.body.classList.contains('in'));
- flight?.cancel();
+ flight?.cancel();discFlight?.cancel();
  $('detail').classList.remove('returning');
  $('detail').classList.toggle('connected',connected);
  if(SCLI!==i){SCL=1;SCLI=i}dOpen=i;const k=C[i],x=D[i],de=$('detail'),pad=n=>String(n).padStart(2,'0');de.style.setProperty('--dacc',k.a);
- $('dbody').innerHTML=`<section class='dh'><div class='dst' style='--fs:${(150/k.n.length).toFixed(2)}vw'><span class='dl'>Recipe no. ${pad(i+1)}</span><span class='dr'>Makes ${mk(x,SCL)} ${units(x)}</span><h2 id='dT' tabindex='-1' aria-label='${k.n}' style='--fs:${(150/k.n.length).toFixed(2)}vw'>${ch(k.n)}</h2><div class='dc' id='dc'></div><div class='sp R s2'><p class='dt'>${k.t}</p><p>${k.d}</p><p class='dn'>${k.p.join(' · ')}</p></div><div class='sp R s3'><h3>Look closer</h3><ol>${x.lc.map((a,j)=>`<li><b><i class='lcn' aria-hidden='true'>${j+1}</i>${a[0]}</b> ${a[1]}</li>`).join('')}</ol></div><svg class='lcs' aria-hidden='true'></svg><div class='sp L s4'><h3>What's in it</h3><ul class='ig'>${x.featured.map(([g])=>'<li>'+g+'</li>').join('')}</ul></div><div class='sp C s5'><p class='dt'>Naturally good.</p></div></div></section><section class='ix'><h3>Ingredients</h3><div class='ic fi' style='${(n=>`--c:${n<=5?n:Math.ceil(n/2)};--c2:${n===4?2:3}`)(x.featured.length)}'>${x.featured.map(item=>featuredCard(x,item)).join('')}</div></section><section class='ix'><div class="nu-head"><h3>Nutrition · per ${unit(x)}</h3><div class="nu-hint"><button type="button" class="nu-info" id="nuInfo" aria-label="About this nutrition estimate" aria-describedby="nuTip" aria-controls="nuTip" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5.5"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></button><div role="tooltip" id="nuTip" class="nu-tip" hidden>${x.r.nutritionNote|| (x.r.unit==='fritter'?'Estimate for one of eight fritters with plain low-fat yogurt and all the glaze. Actual values vary with glaze and sweetener.':x.r.unit==='brownie'?'Estimate per square for a batch of 12 with maple syrup and about 250 g of cooked sweet potato.':x.r.unit==='sandwich'?'Estimate for one of eight sandwiches with one teaspoon of peanut butter filling.':'Approximate values for one cookie, based on the recipe below.')}</div></div></div><div class='nu fi'>${NU[i].map((v,j)=>[['Energy','Protein','Fibre','Sugars','Fat'][j],v+(j?' g':' kcal')]).map(a=>`<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div></section><section class='ix' id='diet'><h3>Dietary</h3><p class='dv-c'><b>Contains:</b> ${x.al}${x.mc?`<span class='dv-mc'><b>May contain:</b> ${x.mc}</span>`:''}</p><ul class='dv'>${dvList(x)}</ul><p class='nu-n'>Based on the ingredients as written. If you bake for an allergy, check every label.</p></section><section class='ix' id='recipe'><h3>The recipe</h3><div class='rcp fi'><div class='rt'><b>${x.r.tot}</b><span>Total</span></div><div><b>${x.r.prep}</b><span>Prep</span></div><div><b>${x.r.bake}</b><span>${x.r.unit==='fritter'?'Air-fry':'Bake'}</span></div><div><b>${x.r.oven}</b><span>${x.r.unit==='fritter'?'Air fryer':'Oven'} · ${x.r.ovenF}</span></div><div><b class='mk-n'>${mk(x,SCL)}</b><span>${units(x)[0].toUpperCase()+units(x).slice(1)}</span></div></div><p class='rtn'>${x.r.tn}${x.r.source ? `<br>Adapted from <a href='${x.r.source}' target='_blank' rel='noopener noreferrer'>${x.r.author}</a>.` : ''}</p><p class='tkh'><span>Tap an ingredient or step to tick it off.</span><button type='button' class='tkc'${tkAny()?'':' hidden'}>Clear ticks</button></p><div class='rg'><div class='ri'><div class='rh'><h4>You'll need</h4><div class='sc' role='radiogroup' aria-label='Batch size'>${SCS.map(v=>`<button type='button' role='radio' data-s='${v}' aria-checked='${v===SCL}' tabindex='${v===SCL?0:-1}' aria-label='${v===.5?'Half':v+' times the'} batch'>${v===.5?'½':v}×</button>`).join('')}</div></div><p class='rnote' aria-live='polite'>${rnote(x,SCL)}</p><ul>${ingList(x,SCL)}</ul></div><div class='rm'><h4>Method</h4><ol>${x.r.m.map((s,j)=>`<li><button type='button' class='tk' data-tk='m${j}' aria-pressed='${tkHas('m',j)}'>${durB(s)}</button></li>`).join('')}</ol></div></div></section><section class='ix'><h3>Healthy swaps<span class='swn'>${swLbl(SCL)}</span></h3><div class='sw'>${swList(x,SCL).replace(/ class='fu in'/g,'')}</div></section><section class='dg'><div><h3>Serving tips</h3><p>${x.t}</p></div><div><h3>Storage</h3><p>${x.l}</p></div></section><section class='do'><h3>More recipes</h3><div class='ds'>${C.map((c,j)=>j===i?'':`<a class='oc' href='#${sl(c.n)}' style='background:${c.a}'><span>${pad(j+1)}</span><b>${c.n}</b><small>${c.t}</small></a>`).join('')}</div></section>${foot(i)}`;
+ $('dbody').innerHTML=`<section class='dh'><div class='dst' style='--fs:${(150/k.n.length).toFixed(2)}vw'><div class='recipe-disc' aria-hidden='true'></div><span class='dl'>Recipe no. ${pad(i+1)}</span><span class='dr'>Makes ${mk(x,SCL)} ${units(x)}</span><h2 id='dT' tabindex='-1' aria-label='${k.n}' style='--fs:${(150/k.n.length).toFixed(2)}vw'>${ch(k.n)}</h2><div class='dc' id='dc'></div><div class='sp R s2'><p class='dt'>${k.t}</p><p>${k.d}</p><p class='dn'>${k.p.join(' · ')}</p></div><div class='sp R s3'><h3>Look closer</h3><ol>${x.lc.map((a,j)=>`<li><b><i class='lcn' aria-hidden='true'>${j+1}</i>${a[0]}</b> ${a[1]}</li>`).join('')}</ol></div><svg class='lcs' aria-hidden='true'></svg><div class='sp L s4'><h3>What's in it</h3><ul class='ig'>${x.featured.map(([g])=>'<li>'+g+'</li>').join('')}</ul></div><div class='sp C s5'><p class='dt'>Naturally good.</p></div></div></section><section class='ix'><h3>Ingredients</h3><div class='ic fi' style='${(n=>`--c:${n<=5?n:Math.ceil(n/2)};--c2:${n===4?2:3}`)(x.featured.length)}'>${x.featured.map(item=>featuredCard(x,item)).join('')}</div></section><section class='ix'><div class="nu-head"><h3>Nutrition · per ${unit(x)}</h3><div class="nu-hint"><button type="button" class="nu-info" id="nuInfo" aria-label="About this nutrition estimate" aria-describedby="nuTip" aria-controls="nuTip" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5.5"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></button><div role="tooltip" id="nuTip" class="nu-tip" hidden>${x.r.nutritionNote|| (x.r.unit==='fritter'?'Estimate for one of eight fritters with plain low-fat yogurt and all the glaze. Actual values vary with glaze and sweetener.':x.r.unit==='brownie'?'Estimate per square for a batch of 12 with maple syrup and about 250 g of cooked sweet potato.':x.r.unit==='sandwich'?'Estimate for one of eight sandwiches with one teaspoon of peanut butter filling.':'Approximate values for one cookie, based on the recipe below.')}</div></div></div><div class='nu fi'>${NU[i].map((v,j)=>[['Energy','Protein','Fibre','Sugars','Fat'][j],v+(j?' g':' kcal')]).map(a=>`<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div></section><section class='ix' id='diet'><h3>Dietary</h3><p class='dv-c'><b>Contains:</b> ${x.al}${x.mc?`<span class='dv-mc'><b>May contain:</b> ${x.mc}</span>`:''}</p><ul class='dv'>${dvList(x)}</ul><p class='nu-n'>Based on the ingredients as written. If you bake for an allergy, check every label.</p></section><section class='ix' id='recipe'><h3>The recipe</h3><div class='rcp fi'><div class='rt'><b>${x.r.tot}</b><span>Total</span></div><div><b>${x.r.prep}</b><span>Prep</span></div><div><b>${x.r.bake}</b><span>${x.r.unit==='fritter'?'Air-fry':'Bake'}</span></div><div><b>${x.r.oven}</b><span>${x.r.unit==='fritter'?'Air fryer':'Oven'} · ${x.r.ovenF}</span></div><div><b class='mk-n'>${mk(x,SCL)}</b><span>${units(x)[0].toUpperCase()+units(x).slice(1)}</span></div></div><p class='rtn'>${x.r.tn}${x.r.source ? `<br>Adapted from <a href='${x.r.source}' target='_blank' rel='noopener noreferrer'>${x.r.author}</a>.` : ''}</p><p class='tkh'><span>Tap an ingredient or step to tick it off.</span><button type='button' class='tkc'${tkAny()?'':' hidden'}>Clear ticks</button></p><div class='rg'><div class='ri'><div class='rh'><h4>You'll need</h4><div class='sc' role='radiogroup' aria-label='Batch size'>${SCS.map(v=>`<button type='button' role='radio' data-s='${v}' aria-checked='${v===SCL}' tabindex='${v===SCL?0:-1}' aria-label='${v===.5?'Half':v+' times the'} batch'>${v===.5?'½':v}×</button>`).join('')}</div></div><p class='rnote' aria-live='polite'>${rnote(x,SCL)}</p><ul>${ingList(x,SCL)}</ul></div><div class='rm'><h4>Method</h4><ol>${x.r.m.map((s,j)=>`<li><button type='button' class='tk' data-tk='m${j}' aria-pressed='${tkHas('m',j)}'>${durB(s)}</button></li>`).join('')}</ol></div></div></section><section class='ix'><h3>Healthy swaps<span class='swn'>${swLbl(SCL)}</span></h3><div class='sw'>${swList(x,SCL).replace(/ class='fu in'/g,'')}</div></section><section class='dg'><div><h3>Serving tips</h3><p>${x.t}</p></div><div><h3>Storage</h3><p>${x.l}</p></div></section><section class='do'><h3>More recipes</h3><div class='ds'>${C.map((c,j)=>j===i?'':`<a class='oc' href='#${sl(c.n)}' style='background:${c.a}'><span>${pad(j+1)}</span><b>${c.n}</b><small>${c.t}</small></a>`).join('')}</div></section>${foot(i)}`;
  bindNutritionInfo();
  if(R){
   if(!DR){DR=new THREE.WebGLRenderer({antialias:true,alpha:true});DR.domElement.setAttribute('aria-hidden','true');DR.setPixelRatio(Math.min(devicePixelRatio||1,2));DR.outputEncoding=THREE.sRGBEncoding;DM=new THREE.Scene();pastryLights(DM);DK=new THREE.OrthographicCamera(-1.725,1.725,1.725,-1.725,-10,10)}
@@ -1703,7 +1712,7 @@ function route(){
   if(returning){
    M[dOpen].s=dSp;
    moveDessert(dOpen,true);
-  }else flight?.cancel();
+  }else{flight?.cancel();discFlight?.cancel()}
   de.classList.toggle('returning',returning);
   dOpen=-1;wake();de.classList.remove('open');de.setAttribute('aria-hidden','true');lock(false)
  }
