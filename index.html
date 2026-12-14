@@ -372,7 +372,7 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
   .dr{max-width:none}
 }
 .stage canvas.gl3d:not(.glb){-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 calc(var(--r0,9999px)*(1 - var(--m,0)*.25)),transparent calc(var(--r1,9999px)*(1 - var(--m,0)*.12)));mask-image:radial-gradient(circle at 50% 50%,#000 calc(var(--r0,9999px)*(1 - var(--m,0)*.25)),transparent calc(var(--r1,9999px)*(1 - var(--m,0)*.12)))}
-.stage canvas.glb{filter:blur(1.6px);mask-image:radial-gradient(circle,#0000 0 var(--core,0px),#000 var(--edge,0px))}
+.stage canvas.glb{filter:blur(1.472px);mask-image:radial-gradient(circle,#0000 0 var(--core,0px),#000 var(--edge,0px))}
 .rh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .rh h4{margin:0!important}
 .sc{display:inline-flex;gap:4px;border:1px solid var(--line);border-radius:99px}
@@ -973,12 +973,16 @@ const clk=o=>{const t=performance.now(),d=o.t?Math.min(4,(t-o.t)/16.667):1;o.t=t
 /* cached layout + 'only redraw when something changed' bookkeeping */
 let SW=1,SH=1,SL=0,STP=0,NEED=2,NEEDD=2,DSCR=1,DHH=0,SCN=null,TW=0,tipHeight=0,tipH=-2;const LS={p:NaN,px:NaN,py:NaN,mx:NaN,my:NaN},DL={p:NaN,tx:NaN,ty:NaN,mx:NaN,my:NaN},RM=matchMedia('(prefers-reduced-motion:reduce)').matches,GLW=$('glow'),wake=()=>{NEED=2;queueWheel()};
 const disp=o=>o.traverse(x=>{if(x.isMesh&&x.material)x.material.dispose()});
+let previewScale=1;
 function size(){const stg=$("stage"),h=stg.clientHeight,br=stg.getBoundingClientRect();SW=stg.clientWidth;SH=h;SL=br.left;STP=br.top;wake();NEEDD=2;DHH=0;
   if(tipH>=0){TW=$("tip").offsetWidth;tipHeight=$("tip").offsetHeight}
-  const s0=Math.min(Math.max(SW*.3,Math.min(240,SW*.62)),h*.54);
   const iw=Math.max(1,Math.min(Math.max(SW*.36,Math.min(270,SW*.64)),560,(h-16)/1.4));
-  // Widen the gaps while keeping a glimpse of the next recipe on narrow screens.
-  sp=Math.min(1.08*Math.max(s0,iw*1.32),SW*.47+iw*.48);
+  // Fit whole previews between the central disc and the edges. On phones
+  // park them just outside the stage until the user starts swiping.
+  const room=SW/2-iw*.7-32;
+  previewScale=Math.max(.5,Math.min(1,room/(iw*1.1)));
+  sp=room<iw*.55 ? SW/2+iw*.34+16 :
+    Math.min(Math.max(iw*1.4256,SW*.33),SW/2-iw*.55*previewScale-16);
   items.forEach(e=>e.style.setProperty("--w",iw+"px"));
   GLW.style.top=(h/2)+"px";IW=iw;
   if(R){const sw=SW;R.setSize(sw,h,false);CAM.left=-sw/2;CAM.right=sw/2;CAM.top=h/2;CAM.bottom=-h/2;CAM.updateProjectionMatrix();if(BL){BL.width=Math.max(1,R.domElement.width>>1);BL.height=Math.max(1,R.domElement.height>>1);R.domElement.style.setProperty('--r0',(iw*.72)+'px');R.domElement.style.setProperty('--r1',(iw*1.23)+'px');
@@ -993,13 +997,20 @@ let LA=performance.now(),IA=RM?0:1,TT=0;const IDLE_MS=CO?10000:20000;
 ['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,()=>{LA=performance.now();queueWheel()},{passive:true}));
 function render(){
   items.forEach((e,i)=>{const d=wrap(i-pos),ad=Math.abs(d);
-    const ie=Math.min(1,Math.max(0,((performance.now()-T0)/1000-ad*.12)/1.2)),ee=1-Math.pow(1-ie,4),ax=d*sp,ay=(i%2?12:-12)*Math.min(ad,1),T=11*Math.PI/180,x=ax*Math.cos(T)-ay*Math.sin(T),y=ax*Math.sin(T)+ay*Math.cos(T)+(1-ee)*(SH*.45),rot=11+d*3+(i%2?5:-5)*Math.min(ad,1)+(1-ee)*(d<0?-20:20),sc=Math.max(.5,1.2-ad*.25)*(.75+.25*ee);
+    const ie=Math.min(1,Math.max(0,((performance.now()-T0)/1000-ad*.12)/1.2)),ee=1-Math.pow(1-ie,4);
+    const ax=d*sp,ay=(i%2?12:-12)*Math.min(ad,1),T=11*Math.PI/180,x=ax*Math.cos(T)-ay*Math.sin(T);
+    const rot=11+d*3+(i%2?5:-5)*Math.min(ad,1)+(1-ee)*(d<0?-20:20);
+    const focus=1-sm(Math.min(1,ad));
+    const sc=Math.max(.5,1.2-ad*.25)*(.75+.25*ee)*(previewScale+(1-previewScale)*focus);
+    // Reserve space for rotation, hover enlargement and the soft edge of the blur.
+    const limit=Math.max(0,SH/2-IW*sc*.56-14);
+    const y=Math.max(-limit,Math.min(limit,ax*Math.sin(T)+ay*Math.cos(T)+(1-ee)*(SH*.45)));
     if(!R){e.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rot}deg) scale(${sc})`;
     e.style.opacity=1-Math.max(0,ad-2.5)*.6;
-    e.style.filter=`blur(${Math.min(ad,2.5)*1.7}px) brightness(${1-Math.min(ad,2.5)*.12})`;
+    e.style.filter=`blur(${Math.min(ad,2.5)*1.564}px) brightness(${1-Math.min(ad,2.5)*.12})`;
     e.style.zIndex=100-Math.round(ad*10)}const sel=ad<.5;if(e._s!==sel){e._s=sel;e.setAttribute("aria-selected",sel)}
     if(R){
-      const q=M[i],focus=1-sm(Math.min(1,ad)),w=IA*focus;
+      const q=M[i],w=IA*focus;
       const bob=Math.sin(TT*1.05+i)*Math.min(7,IW*.017)*w;
       q.cx=x+PX*sc*8;q.cy=y+PY*sc*5+bob;q.r=IW/2*sc;
       q.o.position.set(q.cx,-q.cy,0);
@@ -1069,7 +1080,7 @@ function loop(){
   const busy=NEED>0||pm||PX!==LS.px||PY!==LS.py||performance.now()<T0+1800||HOV!==hp||IA>0||M.some(q=>q.h>.001&&q.h<.999);
   if(busy){hov=-1;render();if(NEED)NEED--}
   if(mm||hov!==hp||hov>-1)updTip();
-  if(BL&&R){const s=Math.abs(pos-LS.p)/Math.max(DT,.001),tg=RM||!(s>0)?0:Math.min(1,s*14);FB+=(tg-FB)*ease(tg>FB?.35:.1,DT);if(Math.abs(tg-FB)<.004)FB=tg;if(FB!==LS.fb){LS.fb=FB;BL.style.filter='blur('+(1.6+FB*1.2).toFixed(2)+'px)';R.domElement.style.setProperty('--m',FB.toFixed(3))}}
+  if(BL&&R){const s=Math.abs(pos-LS.p)/Math.max(DT,.001),tg=RM||!(s>0)?0:Math.min(1,s*14);FB+=(tg-FB)*ease(tg>FB?.35:.1,DT);if(Math.abs(tg-FB)<.004)FB=tg;if(FB!==LS.fb){LS.fb=FB;BL.style.filter='blur('+(1.472+FB*1.104).toFixed(3)+'px)';R.domElement.style.setProperty('--m',FB.toFixed(3))}}
   LS.p=pos;LS.px=PX;LS.py=PY;LS.mx=MX;LS.my=MY;
   if(busy||mm||FB>0||sv||drag||target!==pos)queueWheel();
   else WC.t=0}
