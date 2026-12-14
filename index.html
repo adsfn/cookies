@@ -1633,8 +1633,9 @@ const DC={};let DCR=null;function dLoop(){if(dOpen<0||!dObj||(DHH&&$('detail').s
  const hw=dHv?1:0;HW+=(hw-HW)*ease(.035,dd);if(Math.abs(hw-HW)<.002)HW=hw;
  dTx+=(HTX-dTx)*ease(.045,dd);dTy+=(HTY-dTy)*ease(.045,dd);if(Math.abs(HTX-dTx)<1e-4)dTx=HTX;if(Math.abs(HTY-dTy)<1e-4)dTy=HTY;
  if(HW)dSp+=.006*HW*dd;if(spn)dSp+=.0035*spn*dd;dSc+=(1-dSc)*ease(.06,dd);if(Math.abs(1-dSc)<1e-4)dSc=1;pP+=(pS-pP)*ease(.07,dd);if(Math.abs(pS-pP)<1e-5)pP=pS;
+ // A cloned quaternion can resolve to half-turns on X and Z. Set all axes for a pure Y spin.
  const pc=pP!==DL.p;if(pc||NEEDD)scene(pP);
- if(NEEDD||pc||HW||spn||dSc!==1||dTx!==DL.tx||dTy!==DL.ty){const{g,t,c}=dObj;c.rotation.y=dSp+dRy;t.rotation.x=dTl-dTy*.08;g.rotation.y=dTx*.2;g.scale.setScalar(dSc);DR.render(DM,DK);lcDraw();if(NEEDD)NEEDD--}
+ if(NEEDD||pc||HW||spn||dSc!==1||dTx!==DL.tx||dTy!==DL.ty){const{g,t,c}=dObj;c.rotation.set(0,dSp+dRy,0);t.rotation.x=dTl-dTy*.08;g.rotation.y=dTx*.2;g.scale.setScalar(dSc);DR.render(DM,DK);lcDraw();if(NEEDD)NEEDD--}
  DL.p=pP;DL.tx=dTx;DL.ty=dTy;DL.mx=dMx;DL.my=dMy;
  if(NEEDD||HW||spn||dSc!==1||dTx!==HTX||dTy!==HTY||pP!==pS)requestAnimationFrame(dLoop);
  else{dRun=false;DC.t=0}}
@@ -1656,7 +1657,7 @@ function scene(P){if(!SCN||!SCN.st.isConnected){const st=document.querySelector(
 const PC2={};function pAnim(){if(pRun)return;pRun=true;PC2.t=0;(function f(){pC+=(pT-pC)*ease(.14,clk(PC2));if(Math.abs(pT-pC)<.001)pC=pT;$('detail').style.setProperty('--p',pC);if(pC!==pT)requestAnimationFrame(f);else pRun=false})()}
 function lock(v){document.body.classList.toggle('dopen',v);document.querySelectorAll('body>header,#stage,.info').forEach(e=>v?e.setAttribute('inert',''):e.removeAttribute('inert'));if(v&&document.activeElement)document.activeElement.blur()}
 let OR=null,OS=null,OC=null,oCards=[],oRun=false;
-function oDraw(o){OS.children.filter(o=>!o.isLight).forEach(x=>OS.remove(x));OS.add(o.t);o.c.rotation.y=o.s;OR.render(OS,OC);o.ctx.clearRect(0,0,400,400);o.ctx.drawImage(OR.domElement,0,0,400,400)}
+function oDraw(o){OS.children.filter(o=>!o.isLight).forEach(x=>OS.remove(x));OS.add(o.t);o.c.rotation.set(0,o.s,0);OR.render(OS,OC);o.ctx.clearRect(0,0,400,400);o.ctx.drawImage(OR.domElement,0,0,400,400)}
 const OC2={};function oLoop(){if(dOpen<0||!oCards.some(o=>o.h&&o.a.isConnected)){oRun=false;OC2.t=0;return}const od=clk(OC2);oCards.forEach(o=>{if(o.h){o.s+=.008*od;oDraw(o)}});requestAnimationFrame(oLoop)}
 function dRefresh(){if(dOpen<0||!DM||!R)return;DM.children.filter(o=>!o.isLight).forEach(o=>{disp(o);DM.remove(o)});NEEDD=2;const g=new THREE.Group(),t=new THREE.Group(),c=M[dOpen].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};startDetail()}
 let cardObserver=null;
