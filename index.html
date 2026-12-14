@@ -50,6 +50,11 @@ main{display:contents}
 .stage:active{cursor:grabbing}
 .stage:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
 .glow{position:absolute;left:50%;top:48%;width:min(78vw,560px);aspect-ratio:1;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%)}
+.glow::before,.glow::after{content:"";position:absolute;pointer-events:none}
+.glow::before{inset:0;border-radius:inherit;background:radial-gradient(ellipse at 28% 18%,#ffedd959,transparent 54%,#37170647)}
+.glow::after{inset:62% 10% 6% 15%;background:radial-gradient(ellipse,#301306b3,transparent 70%)}
+.glow.moving::after{opacity:0}
+@media(prefers-reduced-motion:no-preference){.glow::after{transition:opacity .2s ease}}
 .item{position:absolute;left:50%;top:50%;width:var(--w,240px);aspect-ratio:1;cursor:pointer}
 .item svg{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(59,36,24,.25))}
 .info{padding:8px clamp(20px,4vw,48px) 28px;text-align:center;max-width:620px;margin:0 auto;width:100%}
@@ -64,8 +69,8 @@ main{display:contents}
   .info-body>[aria-hidden="false"] .pills{animation-delay:.18s}
   @keyframes captionRise{from{opacity:0;transform:translateY(12px)}}
 }
-h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:0 0 6px}
-.tag{margin:0 0 10px;color:var(--muted);font-size:1.05rem}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3.45rem);letter-spacing:-.025em;line-height:1.01;margin:0 0 10px}
+.tag{margin:0 0 12px;color:var(--muted);font-size:1.05rem;line-height:1.35}
 .desc{margin:0 auto 14px;line-height:1.5}
 .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .pills span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:600}
@@ -81,6 +86,9 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .tip.on{opacity:1;transition:opacity .7s ease}
 .tip b{display:block;font:700 1.05rem/1.1 Fraunces,Georgia,serif}
 .tip small{display:block;margin-top:3px;font:400 .75rem/1.2 "DM Sans",system-ui,sans-serif;opacity:.75}
+@media (hover:hover) and (pointer:fine) and (forced-colors:none){
+  .stage.view-recipe:not(:active){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='74' viewBox='0 0 74 74'%3E%3Ccircle cx='37' cy='37' r='36' fill='%23f6e7d3'/%3E%3Ctext x='37' y='33' text-anchor='middle' fill='%233b2418' font-family='Georgia,serif' font-size='15' font-weight='bold'%3EView%3Ctspan x='37' dy='16'%3Erecipe%3C/tspan%3E%3C/text%3E%3C/svg%3E") 37 37,pointer}
+}
 .curtain{position:fixed;inset:0;z-index:60;background:#d9a566;color:#3b2418;display:grid;place-items:center;font:700 clamp(2rem,7vw,4.5rem)/1 Fraunces,Georgia,serif;transition:transform 1.1s cubic-bezier(.76,0,.24,1);pointer-events:none}
 .curtain.go{transform:translateY(-100%)}
 .curtain:not(.go){pointer-events:auto}
@@ -798,11 +806,11 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
 <script>
 // Use the same soft fill, broad key and grazing rim in all three viewers.
 function pastryLights(scene){
- const fill=new THREE.HemisphereLight(0xfff8ee,0xd6b196,.57);
- const key=new THREE.DirectionalLight(0xfff6ed,.81);
- key.position.set(-1.25,1.45,1.1);
- const rim=new THREE.DirectionalLight(0xfff2db,.47);
- rim.position.set(1.15,.8,-1.1);
+ const fill=new THREE.HemisphereLight(0xfff8ee,0xe4b99b,.49);
+ const key=new THREE.DirectionalLight(0xfff3e5,.91);
+ key.position.set(-1.45,1.3,1.15);
+ const rim=new THREE.DirectionalLight(0xffe6c6,.61);
+ rim.position.set(1.2,.95,-1.05);
  scene.add(fill,key,rim);
 }
 const C=[
@@ -1008,6 +1016,7 @@ function render(){
       (q.mats||[q.mat]).forEach(m=>m.color.setHex(m.userData.b??0xffffff).multiplyScalar(f))
     }
   });
+  if(pos!==LS.p)GLW.classList.toggle('moving',!!coast||Math.abs(pos-Math.round(pos))>.2);
   if(R&&dOpen<0){R.render(SC,CAM);if(BX){BX.clearRect(0,0,BL.width,BL.height);if(R.domElement.width&&R.domElement.height)BX.drawImage(R.domElement,0,0,BL.width,BL.height)}}const a=((Math.round(target??pos)%n)+n)%n;if(a!==active){active=a;show(a)}}
 const captions=$("info");
 captions.innerHTML=C.map(k=>`<div aria-hidden="true"><h1>${k.n}</h1><p class="tag">${k.t}</p><div class="pills">${k.p.map(t=>`<span>${t}</span>`).join("")}</div></div>`).join("");
@@ -1029,7 +1038,9 @@ function hit(x,y){if(!R)return -1;RC=RC||new THREE.Raycaster();RC.setFromCamera(
 const NOHOV=matchMedia("(hover:none)");
 function updTip(){
  const t=$("tip");
- if(hov>-1&&!drag&&!NOHOV.matches){
+ const hovering=hov>-1&&!drag&&!coast&&!NOHOV.matches;
+ st.classList.toggle('view-recipe',hovering&&hov===active);
+ if(hovering&&hov!==active){
   if(tipH!==hov){tipH=hov;$("tipt").textContent=C[hov].n;$("tips").textContent=C[hov].t;TW=t.offsetWidth;tipHeight=t.offsetHeight}
   const x=Math.max(12,Math.min(SW-TW-12,MX+16+TW>SW-12?MX-16-TW:MX+16));
   const y=Math.max(12,Math.min(SH-tipHeight-12,MY-18));
@@ -1063,6 +1074,22 @@ function loop(){
   if(busy||mm||FB>0||sv||drag||target!==pos)queueWheel();
   else WC.t=0}
 const st=$("stage");
+// A small, static tile keeps the cocoa grain out of the animation loop.
+function addGrain(){
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=160;
+  const ctx=tile.getContext('2d');
+  if(!ctx)return;
+  const pixels=ctx.createImageData(tile.width,tile.height);
+  for(let i=0;i<pixels.data.length;i+=4){
+    const light=Math.random()>.5;
+    if(light)pixels.data.set([246,231,211],i);
+    pixels.data[i+3]=Math.random()*(light?5:36)
+  }
+  ctx.putImageData(pixels,0,0);
+  document.body.style.backgroundImage='url('+tile.toDataURL()+')'
+}
+addGrain();
 st.addEventListener("pointerdown",e=>{
   drag=true;dragStart=Math.round(pos);lx=e.clientX;lt=e.timeStamp;moved=vel=sv=coast=0;target=null;st.setPointerCapture(e.pointerId)
 });
