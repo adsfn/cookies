@@ -1014,8 +1014,8 @@ captions.innerHTML=C.map(k=>`<div aria-hidden="true"><h1>${k.n}</h1><p class="ta
 function show(a){const k=C[a];$("stage").setAttribute("aria-activedescendant","opt"+a);
   Array.from(captions.children).forEach((el,i)=>el.setAttribute("aria-hidden",i!==a));
   GLW.style.background=k.a;$("count").textContent=String(a+1).padStart(2,"0")+" / "+String(n).padStart(2,"0")}
-function go(i){wake();target=pos+wrap(i-pos)}
-function step(s){wake();target=Math.round(target??pos)+s}
+function go(i){wake();coast=0;target=pos+wrap(i-pos)}
+function step(s){wake();coast=0;target=Math.round(target??pos)+s}
 let HOV=-1,RC=null;
 function par(test){const on=MX>-1e3&&dOpen<0,cl=v=>Math.max(-1,Math.min(1,v));
  if(!RM){const tx=on?cl((MX/SW-.5)*2):0,ty=on?cl((MY/SH-.5)*2):0;PX+=(tx-PX)*ease(.06,DT);PY+=(ty-PY)*ease(.06,DT);if(Math.abs(tx-PX)<1e-4)PX=tx;if(Math.abs(ty-PY)<1e-4)PY=ty;if(PX!==LS.px||PY!==LS.py)GLW.style.translate=(-PX*9)+"px "+(-PY*6)+"px"}
@@ -1040,7 +1040,12 @@ function loop(){
   wheelFrame=0;DT=clk(WC);
   if(dOpen>-1||aOpen||listOpen){NEED=2;WC.t=0;if(tipH!==-1){tipH=-1;hov=-1;$("tip").classList.remove("on")}return}
   {const now=performance.now(),tg=RM||drag?0:(now-LA<IDLE_MS?1:0);IA+=(tg-IA)*ease(tg>IA?.05:.02,DT);if(Math.abs(tg-IA)<.002)IA=tg;TT+=DT/60}
-  if(!drag){
+  if(coast){
+    // Fast wheel bursts glide with less friction until they slow enough to snap.
+    pos+=coast*DT;
+    coast*=Math.pow(Math.abs(coast)>.08?.985:.96,DT);
+    if(Math.abs(coast)<=.012){sv=coast*60;coast=0}
+  }else if(!drag){
     if(target===null)target=Math.round(pos);
     // Near-critical spring, with small steps for slow frames.
     if(!RM){
@@ -1059,7 +1064,7 @@ function loop(){
   else WC.t=0}
 const st=$("stage");
 st.addEventListener("pointerdown",e=>{
-  drag=true;dragStart=Math.round(pos);lx=e.clientX;lt=e.timeStamp;moved=vel=sv=0;target=null;st.setPointerCapture(e.pointerId)
+  drag=true;dragStart=Math.round(pos);lx=e.clientX;lt=e.timeStamp;moved=vel=sv=coast=0;target=null;st.setPointerCapture(e.pointerId)
 });
 st.addEventListener("pointermove",e=>{
   if(!drag)return;
@@ -1081,13 +1086,17 @@ st.addEventListener("pointerup",e=>{
   target=Math.abs(pos-dragStart)>1?Math.round(pos):Math.round(pos+sv*.1)
 });
 st.addEventListener("pointercancel",()=>{drag=false;wake()});
-let wt=-Infinity,wheelDir=0,lastStep=-Infinity;
+let wt=-Infinity,wheelDir=0,lastStep=-Infinity,coast=0;
 st.addEventListener("wheel",e=>{
   if(drag||e.ctrlKey)return;
   const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,s=Math.sign(d),now=e.timeStamp;
   if(Math.abs(d)<1)return;
-  // Ignore the inertial tail of a swipe, but respond immediately to a reversal.
-  if(now-wt>150||s!==wheelDir||now-lastStep>260&&(e.deltaMode||Math.abs(d)>=30)){
+  const amount=Math.min(120,Math.abs(d)*(e.deltaMode===1?40:e.deltaMode===2?120:1));
+  if(!RM&&now-wt<=200&&s===wheelDir&&amount>=30){
+    if(!coast)coast=s*Math.min(.08,Math.max(0,s*sv/60));
+    coast=s*Math.min(.6,Math.abs(coast)+amount*.0004);
+    target=null;sv=0;
+  }else if(s!==wheelDir||now-wt>200||RM&&now-lastStep>260&&amount>=30){
     step(s);lastStep=now;wheelDir=s
   }
   wt=now
