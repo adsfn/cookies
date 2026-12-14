@@ -89,14 +89,17 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .curtain{position:fixed;inset:0;z-index:60;background:#d9a566;color:#3b2418;display:grid;place-items:center;font:700 clamp(2rem,7vw,4.5rem)/1 Fraunces,Georgia,serif;transition:transform 1.1s cubic-bezier(.76,0,.24,1);pointer-events:none}
 .curtain.go{transform:translateY(-100%)}
 .curtain:not(.go){pointer-events:auto}
-.load-meter{display:flex;align-items:center;gap:12px;margin-top:8px;width:min(210px,60vw);font:600 .875rem/1.4 'DM Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.load-track{flex:1;height:3px;background:#3b241830;border-radius:3px;overflow:hidden}
-.load-track::after{content:'';display:block;height:100%;background:currentColor;transform:scaleX(var(--loaded,0));transform-origin:left}
-#loadPct{min-width:4ch;text-align:right}
+.load-meter{font:600 .875rem/1.4 'DM Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.load-ring{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--loaded,0))}
+.curtain>span{display:flex;flex-direction:column;align-items:center;gap:.3em}
+.bt{white-space:nowrap;letter-spacing:-.025em}
+.curtain .mark{width:clamp(84px,1.9em,18vmin);height:auto;aspect-ratio:1}
 @media(prefers-reduced-motion:no-preference){
-  .load-track::after{transition:transform .16s ease-out}
+  .load-ring{transition:stroke-dashoffset .16s ease-out}
+  .curtain .mark{animation:cmk .65s cubic-bezier(.22,1,.36,1) both}
+  .curtain .bt,.load-meter{animation:cin .48s ease both}
+  .curtain.go>span{transition:opacity .32s,scale .4s;opacity:0;scale:.96}
 }
-.curtain span{animation:cin .7s ease both}
 @keyframes cin{from{opacity:0;transform:translateY(14px)}}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .55s ease var(--d,0s),transform .6s cubic-bezier(.22,1,.36,1) var(--d,0s)}
 .in .rv{opacity:1;transform:none}
@@ -115,7 +118,18 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,6vw,3
 .nav button:active{transform:scale(.94)}
 .detail{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;transform:translateY(100%);visibility:hidden;transition:transform .9s cubic-bezier(.76,0,.24,1),visibility 0s .9s}
 .detail.open{transform:none;visibility:visible;transition:transform .9s cubic-bezier(.76,0,.24,1)}
+@media(prefers-reduced-motion:no-preference){
+  #detail.connected.open{transition:none;animation:recipeBackdrop .38s ease}
+  #detail.connected .dc{animation:none}
+  #detail.connected .mc i{animation-delay:calc(.12s + var(--j)*18ms);animation-duration:.68s}
+  #detail.connected .dl,#detail.connected .dr{animation-delay:.42s;animation-duration:.6s}
+  #detail.returning:not(.open){pointer-events:none;transform:none;opacity:0;transition:opacity .22s .25s,visibility 0s .47s}
+  #detail.returning :is(.dtop,.dl,.dr,h2,#jr){opacity:0!important;transition:opacity .18s}
+  body.dopen:has(#detail.connected.open) #stage canvas{visibility:hidden}
+}
+@keyframes recipeBackdrop{from{background-color:transparent}}
 @media(prefers-reduced-motion:reduce){
+  #detail .dc,.curtain,.site-menu summary{animation:none;transition:none}
   .detail{transform:none;opacity:0;transition:opacity .25s ease,visibility 0s .25s}
   .detail.open{opacity:1;transition:opacity .25s ease}
 }
@@ -358,10 +372,7 @@ a.brand{color:inherit;text-decoration:none;border-radius:6px;-webkit-tap-highlig
   a.brand:hover{opacity:.7}
 }
 a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-.curtain>span{display:flex;flex-direction:column;align-items:center;gap:.3em}
-.bt{white-space:nowrap}
-.curtain .mark{width:1.5em;height:1.5em;animation:cmk .8s cubic-bezier(.34,1.56,.64,1) both}
-@keyframes cmk{from{opacity:0;transform:scale(.6) rotate(-20deg)}}
+@keyframes cmk{from{opacity:0;transform:scale(.84) rotate(-12deg)}}
 :root[data-theme="dark"]{--bg:#1d1410;--ink:#f6e7d3;--muted:#c4a68c;--line:#3a2a20;--badge:#4a2a1a}
 @media(max-width:699px){
   .dh h2{transform:none;padding-top:calc(max(104px,15svh) + env(safe-area-inset-top,0px))}
@@ -417,7 +428,22 @@ header{position:relative;z-index:5}
 .site-menu summary{list-style:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;cursor:pointer;transition:background .2s,color .2s}
 .site-menu summary::-webkit-details-marker{display:none}
 .site-menu[open] summary{background:var(--ink);color:var(--bg)}
-.site-menu[open] path{d:path("M5 5L19 19M19 5L5 19")}
+.site-menu path{transform-origin:12px 12px}
+.site-menu[open] path:first-child{transform:rotate(45deg) translateY(7px)}
+.site-menu[open] path:nth-child(2){opacity:0;transform:scaleX(0)}
+.site-menu[open] path:last-child{transform:rotate(-45deg) translateY(-7px)}
+@media(prefers-reduced-motion:no-preference){
+  .site-menu path{transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .15s}
+  .site-menu[open] nav{transform-origin:top right;animation:unfold .28s cubic-bezier(.22,1,.36,1)}
+  .site-menu[open] a{animation:menuLink .25s .05s backwards}
+  .site-menu[open] a+a{animation-delay:.1s}
+  @supports selector(details::details-content){
+    .site-menu::details-content{opacity:0;transition:opacity .15s,content-visibility .15s allow-discrete}
+    .site-menu[open]::details-content{opacity:1}
+  }
+}
+@keyframes unfold{from{opacity:0;transform:translateY(-5px) scale(.92)}}
+@keyframes menuLink{from{opacity:0;transform:translateY(-5px)}}
 .site-menu nav{position:absolute;right:0;top:calc(100% + 8px);width:11rem;padding:6px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
 .site-menu a{display:flex;align-items:center;padding:0 16px;min-height:46px;border-radius:14px;font-weight:600;color:inherit;text-decoration:none}
 .site-menu :focus-visible,.recipe-list a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -772,10 +798,18 @@ h1,h3,h4,.ab-lead,.dt{text-wrap:balance}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cmark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="var(--badge,#2b140a)"/><path d="M31.809 -9.269Q31.809 -7.429 30.8545 -5.6235Q29.9 -3.818 28.106 -2.3345000000000002Q26.312 -0.851 23.782 0.034499999999999975Q21.252 0.9199999999999999 18.101 0.9199999999999999Q12.949 0.9199999999999999 9.2 -1.2305Q5.451 -3.381 3.404 -7.1875Q1.357 -10.994 1.357 -15.939Q1.357 -19.642 2.576 -22.77Q3.795 -25.898 5.9915 -28.221Q8.188 -30.544 11.1205 -31.832Q14.052999999999999 -33.12 17.457 -33.12Q19.596 -33.12 20.93 -32.751999999999995Q22.264 -32.384 23.069 -31.993000000000002Q23.874 -31.602 24.426 -31.602Q25.093 -31.602 25.53 -31.97Q25.967 -32.338 26.4155 -32.683Q26.864 -33.028 27.554 -33.028Q28.105999999999998 -33.028 28.473999999999997 -32.66Q28.842 -32.292 29.095 -31.441L31.464 -23.253Q31.671 -22.54 31.2915 -21.988Q30.912 -21.436 30.221999999999998 -21.252Q29.463 -21.091 28.8305 -21.367Q28.198 -21.643 27.852999999999998 -22.448Q26.68 -25.230999999999998 25.2655 -26.772Q23.851 -28.313 22.3215 -28.933999999999997Q20.791999999999998 -29.555 19.205 -29.555Q17.526 -29.555 16.2035 -28.75Q14.881 -27.945 13.961 -26.4155Q13.041 -24.886 12.5465 -22.735500000000002Q12.052 -20.585 12.052 -17.871Q12.052 -13.455 13.225 -10.511Q14.398 -7.567 16.491 -6.095000000000001Q18.584 -4.623 21.320999999999998 -4.623Q23.713 -4.623 25.7255 -5.8765Q27.738 -7.13 29.026 -9.545Q29.416999999999998 -10.281 29.865499999999997 -10.499500000000001Q30.314 -10.718 30.843 -10.626Q31.372 -10.534 31.5905 -10.1775Q31.809 -9.821 31.809 -9.269Z" fill="#fbf3e6" transform="translate(15.43 48)"/><path d="M9.233 0.343Q10.633000000000001 0.343 11.627 -0.168Q12.621 -0.679 13.146 -1.6415000000000002Q13.671000000000001 -2.604 13.671000000000001 -3.948Q13.671000000000001 -5.39 13.1145 -6.695499999999999Q12.558 -8.001 11.508000000000001 -9.016Q10.535 -9.947000000000001 9.1595 -10.472000000000001Q7.784 -10.997 6.258 -10.997Q4.41 -10.997 3.1500000000000004 -10.4825Q1.8900000000000001 -9.968 1.246 -9.0475Q0.602 -8.127 0.602 -6.888Q0.602 -6.118 0.966 -5.628Q1.33 -5.138 1.988 -5.138Q2.548 -5.138 2.9085 -5.4775Q3.269 -5.817 3.269 -6.363Q3.269 -6.692 3.199 -6.9335Q3.129 -7.175 3.0380000000000003 -7.3885000000000005Q2.947 -7.602 2.877 -7.822500000000001Q2.807 -8.043000000000001 2.807 -8.323Q2.807 -8.862 3.1465 -9.2995Q3.486 -9.737 4.2315000000000005 -9.989Q4.977 -10.241 6.202 -10.241Q7.588 -10.241 8.813 -9.7545Q10.038 -9.268 10.892 -8.428Q11.837 -7.497 12.312999999999999 -6.314Q12.789 -5.131 12.789 -3.962Q12.789 -2.926 12.4915 -2.254Q12.194 -1.582 11.6865 -1.26Q11.179 -0.9380000000000001 10.563 -0.9380000000000001Q10.108 -0.9380000000000001 9.726500000000001 -1.1515Q9.345 -1.365 8.911000000000001 -1.8795000000000002Q8.477 -2.394 7.882000000000001 -3.29Q7.371 -4.032 7.056000000000001 -4.6515Q6.7410000000000005 -5.271 6.5905000000000005 -5.838Q6.44 -6.405 6.44 -7.0Q6.44 -7.567 6.6080000000000005 -7.924Q6.776 -8.281 7.021 -8.281Q7.2170000000000005 -8.281 7.3185 -7.9345Q7.42 -7.588 7.42 -7.042Q7.42 -6.426 7.287 -5.9675Q7.154 -5.509 6.93 -5.257Q6.706 -5.005 6.426 -5.005L6.538 -4.571Q7.525 -4.571 8.246 -4.8475Q8.967 -5.124 9.3625 -5.628Q9.758000000000001 -6.132000000000001 9.758000000000001 -6.811Q9.758000000000001 -7.441 9.429 -7.9239999999999995Q9.1 -8.407 8.512 -8.6835Q7.924 -8.96 7.154 -8.96Q6.16 -8.96 5.4565 -8.543500000000002Q4.753 -8.127 4.378500000000001 -7.42Q4.0040000000000004 -6.713 4.0040000000000004 -5.831Q4.0040000000000004 -5.096 4.1755 -4.4030000000000005Q4.347 -3.71 4.683 -3.0135Q5.019 -2.317 5.523 -1.568Q5.95 -0.91 6.482 -0.48650000000000004Q7.014 -0.063 7.693 0.14Q8.372 0.343 9.233 0.343ZM8.638 -1.7710000000000001 8.855 -1.316Q10.36 -1.799 11.046 -2.604Q11.732000000000001 -3.4090000000000003 11.732000000000001 -4.3260000000000005Q11.732000000000001 -4.9910000000000005 11.448500000000001 -5.369Q11.165000000000001 -5.747 10.64 -5.747Q10.129 -5.747 9.8035 -5.3759999999999994Q9.478 -5.005 9.478 -4.494Q9.478 -4.263 9.533999999999999 -4.088Q9.59 -3.9130000000000003 9.646 -3.7065Q9.702 -3.5 9.702 -3.206Q9.702 -2.961 9.586500000000001 -2.7055Q9.471 -2.45 9.2365 -2.2085Q9.002 -1.967 8.638 -1.7710000000000001ZM4.48 -4.319V-4.872Q3.22 -4.872 2.317 -4.543Q1.414 -4.214 0.9309999999999999 -3.6155Q0.448 -3.017 0.448 -2.226Q0.448 -1.043 1.218 -0.4235Q1.988 0.196 3.416 0.196Q4.144 0.196 4.6899999999999995 0.0665Q5.236 -0.063 5.6175 -0.2975Q5.9990000000000006 -0.532 6.237 -0.847L5.8660000000000005 -1.421Q5.649 -1.19 5.4215 -1.085Q5.194 -0.98 4.886 -0.98Q4.305 -0.98 3.955 -1.463Q3.605 -1.946 3.605 -2.702Q3.605 -3.185 3.7135 -3.5490000000000004Q3.822 -3.9130000000000003 4.0215 -4.116Q4.221 -4.319 4.48 -4.319Z" fill="#e8b36a" transform="translate(32.66 38.5)"/></symbol></svg>
-<div class="curtain" id="curtain"><span><svg class="mark cm" aria-hidden="true" focusable="false"><use href="#cmark"/></svg><span class="bt">Crumb &amp; Co.</span><span class="load-meter" role="progressbar" aria-label="Loading recipes" aria-valuenow="0"><i class="load-track"></i><output id="loadPct" aria-hidden="true">0%</output></span></span></div>
+<div class="curtain" id="curtain"><span>
+  <svg class="mark" viewBox="0 0 80 80" aria-hidden="true">
+    <use href="#cmark" x="8" y="8" width="64" height="64"/>
+    <circle cx="40" cy="40" r="37" fill="none" stroke="currentColor" opacity=".18"/>
+    <circle class="load-ring" cx="40" cy="40" r="37" pathLength="100"/>
+  </svg>
+  <span class="bt">Crumb &amp; Co.</span>
+  <span class="load-meter" role="progressbar" aria-label="Loading recipes" aria-valuenow="0"><output id="loadPct" aria-hidden="true">0%</output></span>
+</span></div>
 <header class="rv" style="--d:.5s"><a class="brand home" href="./" aria-label="Crumb &amp; Co. home">Crumb &amp; Co.</a><div class="hr"><div class="count" id="count">01 / 06</div>
   <details class="site-menu" id="siteMenu">
-    <summary aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></summary>
+    <summary aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h20"/><path d="M2 12h20"/><path d="M2 19h20"/></svg></summary>
     <nav aria-label="Main"><a href="#recipes">Recipes</a><a href="#about">About Us</a></nav>
   </details></div></header>
 <main id="main">
@@ -858,7 +892,7 @@ function updateLoad(i,fraction){
  const progress=initialModels.length?initialModels.reduce((sum,j)=>sum+loads[j],0)/initialModels.length:1;
  const pct=Math.floor(progress*95)+(pageReady?5:0);
  if(meter.getAttribute('aria-valuenow')!==String(pct)){
-  meter.style.setProperty('--loaded',pct/100);
+  $('curtain').style.setProperty('--loaded',pct);
   meter.setAttribute('aria-valuenow',pct);
   $('loadPct').textContent=pct+'%';
  }
@@ -1509,7 +1543,30 @@ function featuredCard(x,item){
   <div><b>${name}</b><p>${ING[name.toLowerCase()]}</p></div>
  </div>`;
 }
+// Match the carousel's screen-space model to the detail camera, including
+// the parent's responsive scale. Animate only the canvas so scrolling stays live.
+let flight;
+function moveDessert(i,returning=false){
+ const q=M[i],dc=$('dc'),canvas=DR.domElement;
+ flight?.cancel();
+ const rect=dc.getBoundingClientRect(),stage=st.getBoundingClientRect();
+ if(!rect.width||!q.o.scale.x)return;
+ const parentScale=rect.width/dc.offsetWidth;
+ const dx=stage.left+stage.width/2+q.cx-rect.left-rect.width/2;
+ const dy=stage.top+stage.height/2+q.cy-rect.top-rect.height/2;
+ const scale=q.o.scale.x*(DK.right-DK.left)/rect.width;
+ const start=`translate(${dx/parentScale}px,${dy/parentScale}px) rotate(${-q.o.rotation.z}rad) scale(${scale})`;
+ flight=canvas.animate([{transform:start},{transform:'none'}],{
+   direction:returning?'reverse':'normal',duration:returning?460:720,easing:'cubic-bezier(.65,0,.22,1)'
+ });
+ flight.onfinish=()=>{DSCR=1;startDetail()};
+}
 function openD(i){
+ const connected=!!(R&&!RM&&Element.prototype.animate&&
+   dOpen<0&&!listOpen&&!aOpen&&active===i&&Number.isFinite(M[i].cx)&&document.body.classList.contains('in'));
+ flight?.cancel();
+ $('detail').classList.remove('returning');
+ $('detail').classList.toggle('connected',connected);
  if(SCLI!==i){SCL=1;SCLI=i}dOpen=i;const k=C[i],x=D[i],de=$('detail'),pad=n=>String(n).padStart(2,'0');de.style.setProperty('--dacc',k.a);
  $('dbody').innerHTML=`<section class='dh'><div class='dst' style='--fs:${(150/k.n.length).toFixed(2)}vw'><span class='dl'>Recipe no. ${pad(i+1)}</span><span class='dr'>Makes ${mk(x,SCL)} ${units(x)}</span><h2 id='dT' tabindex='-1' aria-label='${k.n}' style='--fs:${(150/k.n.length).toFixed(2)}vw'>${ch(k.n)}</h2><div class='dc' id='dc'></div><div class='sp R s2'><p class='dt'>${k.t}</p><p>${k.d}</p><p class='dn'>${k.p.join(' · ')}</p></div><div class='sp R s3'><h3>Look closer</h3><ol>${x.lc.map((a,j)=>`<li><b><i class='lcn' aria-hidden='true'>${j+1}</i>${a[0]}</b> ${a[1]}</li>`).join('')}</ol></div><svg class='lcs' aria-hidden='true'></svg><div class='sp L s4'><h3>What's in it</h3><ul class='ig'>${x.featured.map(([g])=>'<li>'+g+'</li>').join('')}</ul></div><div class='sp C s5'><p class='dt'>Naturally good.</p></div></div></section><section class='ix'><h3>Ingredients</h3><div class='ic fi' style='${(n=>`--c:${n<=5?n:Math.ceil(n/2)};--c2:${n===4?2:3}`)(x.featured.length)}'>${x.featured.map(item=>featuredCard(x,item)).join('')}</div></section><section class='ix'><div class="nu-head"><h3>Nutrition · per ${unit(x)}</h3><div class="nu-hint"><button type="button" class="nu-info" id="nuInfo" aria-label="About this nutrition estimate" aria-describedby="nuTip" aria-controls="nuTip" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5.5"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></button><div role="tooltip" id="nuTip" class="nu-tip" hidden>${x.r.nutritionNote|| (x.r.unit==='fritter'?'Estimate for one of eight fritters with plain low-fat yogurt and all the glaze. Actual values vary with glaze and sweetener.':x.r.unit==='brownie'?'Estimate per square for a batch of 12 with maple syrup and about 250 g of cooked sweet potato.':x.r.unit==='sandwich'?'Estimate for one of eight sandwiches with one teaspoon of peanut butter filling.':'Approximate values for one cookie, based on the recipe below.')}</div></div></div><div class='nu fi'>${NU[i].map((v,j)=>[['Energy','Protein','Fibre','Sugars','Fat'][j],v+(j?' g':' kcal')]).map(a=>`<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div></section><section class='ix' id='diet'><h3>Dietary</h3><p class='dv-c'><b>Contains:</b> ${x.al}${x.mc?`<span class='dv-mc'><b>May contain:</b> ${x.mc}</span>`:''}</p><ul class='dv'>${dvList(x)}</ul><p class='nu-n'>Based on the ingredients as written. If you bake for an allergy, check every label.</p></section><section class='ix' id='recipe'><h3>The recipe</h3><div class='rcp fi'><div class='rt'><b>${x.r.tot}</b><span>Total</span></div><div><b>${x.r.prep}</b><span>Prep</span></div><div><b>${x.r.bake}</b><span>${x.r.unit==='fritter'?'Air-fry':'Bake'}</span></div><div><b>${x.r.oven}</b><span>${x.r.unit==='fritter'?'Air fryer':'Oven'} · ${x.r.ovenF}</span></div><div><b class='mk-n'>${mk(x,SCL)}</b><span>${units(x)[0].toUpperCase()+units(x).slice(1)}</span></div></div><p class='rtn'>${x.r.tn}${x.r.source ? `<br>Adapted from <a href='${x.r.source}' target='_blank' rel='noopener noreferrer'>${x.r.author}</a>.` : ''}</p><p class='tkh'><span>Tap an ingredient or step to tick it off.</span><button type='button' class='tkc'${tkAny()?'':' hidden'}>Clear ticks</button></p><div class='rg'><div class='ri'><div class='rh'><h4>You'll need</h4><div class='sc' role='radiogroup' aria-label='Batch size'>${SCS.map(v=>`<button type='button' role='radio' data-s='${v}' aria-checked='${v===SCL}' tabindex='${v===SCL?0:-1}' aria-label='${v===.5?'Half':v+' times the'} batch'>${v===.5?'½':v}×</button>`).join('')}</div></div><p class='rnote' aria-live='polite'>${rnote(x,SCL)}</p><ul>${ingList(x,SCL)}</ul></div><div class='rm'><h4>Method</h4><ol>${x.r.m.map((s,j)=>`<li><button type='button' class='tk' data-tk='m${j}' aria-pressed='${tkHas('m',j)}'>${durB(s)}</button></li>`).join('')}</ol></div></div></section><section class='ix'><h3>Healthy swaps<span class='swn'>${swLbl(SCL)}</span></h3><div class='sw'>${swList(x,SCL).replace(/ class='fu in'/g,'')}</div></section><section class='dg'><div><h3>Serving tips</h3><p>${x.t}</p></div><div><h3>Storage</h3><p>${x.l}</p></div></section><section class='do'><h3>More recipes</h3><div class='ds'>${C.map((c,j)=>j===i?'':`<a class='oc' href='#${sl(c.n)}' style='background:${c.a}'><span>${pad(j+1)}</span><b>${c.n}</b><small>${c.t}</small></a>`).join('')}</div></section>${foot(i)}`;
  bindNutritionInfo();
@@ -1518,10 +1575,12 @@ function openD(i){
   const dc=$('dc');DR.setSize(dc.clientWidth,dc.clientWidth,false);dc.appendChild(DR.domElement);
   DM.children.filter(o=>!o.isLight).forEach(o=>{disp(o);DM.remove(o)});
   const g=new THREE.Group(),t=new THREE.Group(),c=M[i].m.clone(true);c.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.setHex(o.material.userData.b??0xffffff)}});
-  t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};dSc=.85;dSp=0;
+  t.rotation.x=.8;t.add(c);g.add(t);DM.add(g);dObj={g,t,c};dSc=connected||RM?1:.85;dSp=connected?M[i].s:0;
   
   startDetail()}
- SCN=null;DHH=0;NEEDD=2;DSCR=1;de.classList.add('open');de.scrollTop=0;$('jr').dataset.st='';rpUpd();pT=pC=pS=pP=lastS=0;de.classList.remove('hd','past');de.style.setProperty('--p',0);de.setAttribute('aria-hidden','false');lock(true);dReveal(de);deferCards(de);scene(0)}
+ SCN=null;DHH=0;NEEDD=2;DSCR=1;de.classList.add('open');de.scrollTop=0;$('jr').dataset.st='';rpUpd();pT=pC=pS=pP=lastS=0;de.classList.remove('hd','past');de.style.setProperty('--p',0);de.setAttribute('aria-hidden','false');lock(true);dReveal(de);deferCards(de);scene(0);
+ if(connected)moveDessert(i)
+}
 /* Look closer: project each note's pin from the turning cookie and join it to the note.
    The rim pin slides to the side nearest the notes; topping pins are chosen once, apart from the others. */
 function lcDraw(){const sv=document.querySelector('#dbody .lcs'),pn=document.querySelector('#dbody .s3');if(!sv||!pn||!dObj||dOpen<0)return;
@@ -1558,7 +1617,7 @@ function startDetail(){
 const DC={};let DCR=null;function dLoop(){if(dOpen<0||!dObj||(DHH&&$('detail').scrollTop>DHH)){dRun=false;DC.t=0;return}const dd=clk(DC);
  if(DSCR||dMx!==DL.mx||dMy!==DL.my){DSCR=0;DCR=$('dc').getBoundingClientRect();const r=DCR,cx=r.left+r.width/2,cy=r.top+r.height/2,rr=r.width*.29,hv=Math.hypot(dMx-cx,dMy-cy)<rr;dHv=hv;HTX=hv?(dMx-cx)/rr:0;HTY=hv?(dMy-cy)/rr:0}
  /* a slow turn while "Naturally good." closes the scene; eases in with the line, off for reduced motion. Hover does nothing meanwhile: no extra spin, and any hover tilt eases back to level */
- const spn=RM||$("detail").scrollTop>(DHH||1e9)?0:sm(cp((pP-.9)/.06));if(spn){dHv=false;HTX=HTY=0}
+ const spn=RM||$("detail").scrollTop>(DHH||1e9)?0:sm(cp((pP-.9)/.06));if(spn||RM||flight?.playState==='running'){dHv=false;HTX=HTY=0}
  /* hover eases in and out: the tilt glides toward the pointer and the spin speeds up and slows down gradually */
  const hw=dHv?1:0;HW+=(hw-HW)*ease(.035,dd);if(Math.abs(hw-HW)<.002)HW=hw;
  dTx+=(HTX-dTx)*ease(.045,dd);dTy+=(HTY-dTy)*ease(.045,dd);if(Math.abs(HTX-dTx)<1e-4)dTx=HTX;if(Math.abs(HTY-dTy)<1e-4)dTy=HTY;
@@ -1578,7 +1637,7 @@ let dMx=-1e4,dMy=-1e4,lastS=0;addEventListener('pointermove',e=>{dMx=e.clientX;d
 let pT=0,pC=0,pRun=false,pS=0,pP=0,dRy=0,dTl=.8,HTX=0,HTY=0,HW=0;
 const ING={'peanut butter':'Binds the dough and makes a creamy filling. Stir the jar first to mix in the oil.','sweet potato':'Mash until smooth for a moist, even crumb.','maple syrup or honey':'Either gives the batter sweetness and moisture. Choose one.','cacao powder':'Gives the whole square its deep chocolate flavour.','dark chocolate chips':'Melt into glossy pockets as the brownies bake.','apples':'Simmer until tender so the pieces fold into the dough.','greek yogurt':'Binds the flour and gives the crumb a gentle tang.','all-purpose flour':'Helps the folds hold together around the fruit.','powdered sugar':'Dissolves quickly to give the glaze a silky finish.','light butter':'Melt it and let it cool before whisking in the yolk.','brown sweetener':'Pack it into the measuring cup before adding it.','egg yolk':'Helps bind the dough and keeps the middle tender.','plain flour':'Gives the dough enough structure to hold the chocolate.','dark chocolate':'Cut uneven pieces for both small flecks and larger pools.','almond flour':'Gluten-free, with a soft, nutty crumb.','cinnamon':'Warm spice that brings out natural sweetness.','sea salt':'A pinch to sharpen every flavour.','brown butter':'Toasted milk solids give the dough its nutty flavour.','chocolate chips':'Melt into little pockets in the soft banana crumb.','oat flour':'Wholegrain and gentle on the texture.','maple syrup':'Pure, lightly sweet and unrefined.','vanilla':'Real vanilla for a rounded aroma.','chickpea flour':'Protein-rich and naturally gluten-free.','85% dark chocolate':'Deep cocoa flavour with little sugar.','cacao nibs':'Crunchy, bitter-sweet and full of antioxidants.','coconut sugar':'A gentle, caramel-like sweetener.','ginger':'A warming, zesty kick.','nutmeg':'Soft, sweet spice with a cosy aroma.','shredded coconut':'Chewy, tropical and naturally sweet.','lime zest':'Bright citrus oils for a fresh finish.','coconut oil':'Gives a tender bite and light richness.','white bread flour':'Gives the bites a springy, chewy crumb.','baking powder':'Helps the dough puff up in the oven.','granulated sugar':'Adds a crisp coating to the warm crust.','ripe banana':'Binds the dough and sweetens it naturally.','lemon zest':'A sunny, aromatic lift.'};
 const NU=[[81,1.5,0.6,0.9,4],[250,5,3,13,19],[110,3,2,8,5],[195,7,2,21,2],[230,8,3,10,17],[65,3.3,0.5,3.2,0.3]];
-const KF=[[0,0,36,.92,0,.8],[.1,0,0,1,.8,.8],[.2,0,-3,1.06,1.2,.8],[.38,-22,0,.88,2.6,.95],[.64,-22,2,.9,4.2,.62],[.8,26,0,.84,5.3,.8],[.9,7,0,.95,5.95,.8],[1,0,0,1,6.283,.8]];
+const KF=[[0,0,1,.82,0,.8],[.1,0,0,1,.8,.8],[.2,0,-3,1.06,1.2,.8],[.38,-22,0,.88,2.6,.95],[.64,-22,2,.9,4.2,.62],[.8,26,0,.84,5.3,.8],[.9,7,0,.95,5.95,.8],[1,0,0,1,6.283,.8]];
 const sm=t=>t*t*(3-2*t),cp=v=>Math.min(1,Math.max(0,v)),win=(P,a,b,c,d)=>sm(cp((P-a)/(b-a)))*(1-sm(cp((P-c)/(d-c))));
 function scene(P){if(!SCN||!SCN.st.isConnected){const st=document.querySelector('#dbody .dst');if(!st)return;SCN={st,L:{}};['h2','.dl,.dr','.s2','.s3','.s4','.s5'].forEach(q=>SCN.L[q]=[...st.querySelectorAll(q)])}const st=SCN.st,sp=(k,v)=>{v=Math.round(v*1e4)/1e4;if(SCN[k]!==v){SCN[k]=v;st.style.setProperty(k,v)}};let i=0;while(i<KF.length-2&&P>KF[i+1][0])i++;const a=KF[i],b=KF[i+1],t=cp((P-a[0])/(b[0]-a[0])),p0=KF[Math.max(i-1,0)],p3=KF[Math.min(i+2,KF.length-1)],v=[1,2,3,4,5].map(j=>{const A=p0[j],B=a[j],C=b[j],D=p3[j];return .5*(2*B+(C-A)*t+(2*A-5*B+4*C-D)*t*t+(3*B-3*C+D-A)*t*t*t)}),m=innerWidth<700;
  sp('--cx',m?0:v[0]);sp('--cy',m?v[1]*.7-Math.abs(v[0]):v[1]-6*sm(cp((P-.86)/.1)));sp('--cs',m?v[2]*(1-Math.abs(v[0])*.004)*Math.min(1,(innerHeight-80)/732):v[2]*Math.min(1,(innerHeight-100)/740));dRy=v[3];dTl=v[4];sp('--cf',1-sm(cp((P-.95)/.05)));
@@ -1638,7 +1697,16 @@ function route(){
  if(location.hash==='#dark-cacao')history.replaceState(null,'','#sweet-potato-brownies');
  if(location.hash==='#pumpkin-spice')history.replaceState(null,'','#glazed-apple-fritters');
  if(['#almond-butter','#brown-butter-banana-bread'].includes(location.hash))history.replaceState(null,'','#brown-butter-banana-cookie');
- const h=location.hash.slice(1),i=C.findIndex(c=>sl(c.n)===h),wasD=dOpen,wasA=aOpen;if(CK>-1&&i!==dOpen)ckClose(true);if(i>-1){if(i!==dOpen)openD(i)}else if(dOpen>-1){dOpen=-1;wake();$('detail').classList.remove('open');$('detail').setAttribute('aria-hidden','true');lock(false)}
+ const h=location.hash.slice(1),i=C.findIndex(c=>sl(c.n)===h),wasD=dOpen,wasA=aOpen;if(CK>-1&&i!==dOpen)ckClose(true);if(i>-1){if(i!==dOpen)openD(i)}else if(dOpen>-1){
+  const de=$('detail');
+  const returning=!h&&de.classList.contains('connected')&&de.scrollTop===0&&active===dOpen&&flight?.playState==='finished';
+  if(returning){
+   M[dOpen].s=dSp;
+   moveDessert(dOpen,true);
+  }else flight?.cancel();
+  de.classList.toggle('returning',returning);
+  dOpen=-1;wake();de.classList.remove('open');de.setAttribute('aria-hidden','true');lock(false)
+ }
  const ab=h==='about';if(ab!==aOpen){aOpen=ab;const a=$('about');a.classList.toggle('open',ab);a.setAttribute('aria-hidden',String(!ab));if(ab){if(!$('abody').firstChild)initAbout(a);a.scrollTop=0;aReveal(a)}else wake()}
  const wasList=listOpen;
  listOpen=h==='recipes';
