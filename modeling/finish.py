@@ -62,8 +62,8 @@ def sculpt(obj,stem):
         grains = p.reshape(-1,5,3)
         centres = grains[:,:4].mean(axis=1,keepdims=True)
         grains[:] = centres+(grains-centres)*rng.uniform(.55,1.38,(len(grains),1,3))
-    # The chocolate has its own smooth melt contours.
-    if not obj.name.startswith('Chocolate chunk '):
+    # Preserve smooth melt contours on the chocolate and sandwich filling.
+    if not obj.name.startswith('Chocolate chunk ') and obj.name != 'Peanut butter':
         p = warp(p,stem)
     if oat:
         p = (p-[0,0,9.38])[:,[0,2,1]]*[1,-1,1]
@@ -115,12 +115,47 @@ def sculpt(obj,stem):
             obj[key] = (q[:,[0,2,1]]*[.001,.001,-.001]).ravel().tolist()
 
 
-def field(image, strength):
+def sandwich_shadows(objects):
+    """Bake occlusion between the rounds and filling for the unshadowed viewer."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    vertices, triangles = [], []
+    for obj in objects:
+        start = len(vertices)
+        vertices.extend(obj.matrix_world @ v.co for v in obj.data.vertices)
+        triangles.extend(tuple(start+i for i in f.vertices) for f in obj.data.polygons)
+    tree = BVHTree.FromPolygons(vertices,triangles,all_triangles=True)
+    # Evenly spaced directions on a sphere, weighted by incidence at each vertex.
+    i = np.arange(64)
+    z = 1-2*(i+.5)/len(i)
+    r = np.sqrt(1-z*z)
+    a = i*np.pi*(3-np.sqrt(5))
+    rays = [Vector(v) for v in zip(r*np.cos(a),r*np.sin(a),z)]
+    for obj in objects:
+        rotation = obj.matrix_world.to_3x3().inverted().transposed()
+        colors = obj.data.color_attributes['Crust shade'].data
+        for v,color in zip(obj.data.vertices,colors):
+            normal = (rotation @ v.normal).normalized()
+            pos = obj.matrix_world @ v.co + .00007*normal
+            blocked = 0.
+            for ray in rays:
+                weight = normal.dot(ray)
+                if weight > 0:
+                    distance = tree.ray_cast(pos,ray,.012)[3]
+                    if distance is not None:
+                        blocked += weight*(1-distance/.012)
+            occlusion = min(1,blocked*4/len(rays))
+            red,green,blue,_ = color.color
+            color.color = (red*(1-.82*occlusion),green*(1-.91*occlusion),blue*(1-.96*occlusion),1)
+
+
+def field(image, strength, max_size=640):
     # Combine actual toasted patches with small pits and discontinuous hairline fissures.
     w,h = image.size
     pixels = np.empty(w*h*4,'f')
     image.pixels.foreach_get(pixels)
-    k = min(1,640/max(w,h))
+    k = min(1,max_size/max(w,h))
     y,x = np.mgrid[:max(32,round(h*k)),:max(32,round(w*k))]
     rgb = pixels.reshape(h,w,4)[np.minimum((y/k).astype(int),h-1),
                                  np.minimum((x/k).astype(int),w-1),:3]
@@ -172,7 +207,8 @@ def finish(mat,stem,index):
     strength = RECIPES[stem][2]
     if 'Chocolate' in mat.name or 'chocolate' in mat.name:
         strength = .055 if stem == 'chocolate-chip-cookies' else .16
-    normal,rough = field(image,strength)
+    # The sandwich atlas holds two independent 640 px rounds side by side.
+    normal,rough = field(image,strength,1280 if stem=='peanut-butter-sandwiches' else 640)
     rough *= np.clip(inputs['Roughness'].default_value*1.16,.45,1)
     if stem=='apple-fritters' and (SOURCE/'icing.npy').is_file():
         film = np.load(SOURCE/'icing.npy')
@@ -208,8 +244,13 @@ def run(stem):
     objects = [o for o in bpy.context.scene.objects if o.type=='MESH']
     for obj in objects:
         sculpt(obj,stem)
+    if stem=='peanut-butter-sandwiches':
+        sandwich_shadows(objects)
     surfaces = [finish(m,stem,i) for i,m in enumerate(bpy.data.materials) if m.users]
+    # Three.js reads COLOR_0. Blender's default material mode puts a white
+    # placeholder there when the shading layer is only wired up for Cycles.
     bpy.ops.export_scene.gltf(filepath=str(OUT/(stem+'.glb')),export_format='GLB',
+                              export_vertex_color='ACTIVE' if stem=='peanut-butter-sandwiches' else 'MATERIAL',
                               export_normals=True,export_apply=True,export_extras=True,export_yup=True)
     if '--render' not in sys.argv:
         return
